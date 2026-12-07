@@ -50,13 +50,13 @@
 | 渠道 | 形式 | 当前状态（2026-12-07） | 下一步 |
 |---|---|---|---|
 | npm（两包） | 发布 | `latest = 0.5.0`，冷装 `OK 8 fixture(s)` | 每次发版后核对 |
-| GitHub Releases | tag + release | `v0.5.0` 准备就绪（`v0.4.20` 已发布） | 推送并创建 `v0.5.0` |
+| GitHub Releases | tag + release | `v0.5.0` 已发布，正文与 notes 逐字节相同 | 每次发版后核对 |
 | awesome-dsh-plugin | PR + 目录条目 | #14942 / #15072 已合并，条目在 `main` | `catalog-status.mjs` 查是否仍 current |
 | imsai-sh | PR + 商店 | #928 已合并；商店巡检曾停摆（它的 #19） | 只读复查，不重复提 PR |
 | dshopen | issue | #472 已关闭（收录 0.4.4） | 有新版可回帖，不重开 |
 | AllDSH | issue | #3 仍 open | 等人工审，不刷 |
-| dsh.so | 站上表单 | 已用 `0.4.20` 提交：FORMAT / SECURITY 全 Pass，页面 `✓ Submitted` | 等维护者合并；只读复查，不重复提 |
-| DSH Discussions | Show Your Plugins! | #13206 已追加 `0.4.20` 回帖（[comment](https://github.com/deepseek-ai/deepseek-harness/discussions/13206#discussioncomment-19729583)） | 有新回复时再回 |
+| dsh.so | 站上表单 | 已用 `0.4.20` 提交：FORMAT / SECURITY 全 Pass，页面 `✓ Submitted` | 待更新至 `0.5.0` / 跟进合并 |
+| DSH Discussions | Show Your Plugins! | #13206 已追加 `0.5.0` 回帖（[comment](https://github.com/deepseek-ai/deepseek-harness/discussions/13206#discussioncomment-20215101)） | 有新回复时再回 |
 | X / Reddit / dev.to | 社交帖 | X 英/中根帖、Reddit r/SideProject（站级过滤）/r/DeepSeekHarness、dev.to 文章均已发 | 以总线 `ledger/` 为准，不重发 |
 | Hacker News / V2EX | 发帖 | 未发 | 只交事实卡，本人写 |
 | 自动采集（radar / marketplace 等） | topic 扫描 | 等下一次采集 | 不申请 |
@@ -113,7 +113,7 @@ dsh-remedy 0.4.20 已发布：在 DSH 的 llm/stream 接缝上拆开已证实的
 - 「为什么不直接改适配器？」→ 那是 out-of-seam；上游 index 冲突与 `DEFAULT_RETRYABLE_CODES` 不在本插件的声明接缝上。
 - 「为什么不重试？」→ 第二接缝的 P-0011 只做有界重试且不覆盖宿主默认策略；把失败改成重试成功会违反「失败即失败」。
 - 「坏会话行能不能自动修？」→ 我们的 `scan` 只读、只数 `unreadable_lines`；宿主 resume reader 不归本接缝。
-- 「会不会拖慢流？」→ 一次已证实修复的开销约 +0.13 ms（`data/results/bench-repair-2026-11-19T09-10-00.000Z.json`），不是用户数。
+- 「会不会拖慢流？」→ 4,000 个 text delta 上仅增加约 438 ns/chunk 包装开销（`data/results/bench-repair-2026-12-07T17-20-00.000Z.json`）。
 - 「外部数字可信吗？」→ 引 URL 与日期，明确标注是对方测量；本机只读形状。
 
 **发布台账**由 `agent-promotion` 走总线；本文件不放第二份状态。
@@ -133,6 +133,9 @@ dsh-remedy 0.4.20 已发布：在 DSH 的 llm/stream 接缝上拆开已证实的
 | 2026-11-19 | HN / V2EX | 无 | 平台禁止 AI 生成正文，只交事实卡 | 未发（本人写） |
 | 2026-11-19 | Reddit r/DeepSeekHarness | [文本帖 1y04d7f](https://www.reddit.com/r/DeepSeekHarness/comments/1y04d7f/) | JSON `removed_by_category: null`，正常显示 | 已发布 |
 | 2026-11-19 | Reddit 排期 | `docs/reddit-outreach.md` | 每版定制文案 + 发后 JSON 验证 + 站级过滤不重发 | 队列，逐日最多两版 |
+| 2026-12-07 | npm / GitHub | `dsh-remedy@0.5.0` / release [`v0.5.0`](https://github.com/jjjjjjjjnnjnn/dsh-remedy/releases/tag/v0.5.0) | `exact_ok` + `latest_ok`、冷装 `OK 8 fixture(s)`、tree 逐字节相等 | 已发布 |
+| 2026-12-07 | DSH Discussions #13206 | [回帖](https://github.com/deepseek-ai/deepseek-harness/discussions/13206#discussioncomment-20215101) | GraphQL `addDiscussionComment` 返回 URL | 已发布 |
+| 2026-12-07 | DSH Discussions #14728 / #14795 / #14863 | [#14728](https://github.com/deepseek-ai/deepseek-harness/discussions/14728#discussioncomment-20215098) · [#14795](https://github.com/deepseek-ai/deepseek-harness/discussions/14795#discussioncomment-20215099) · [#14863](https://github.com/deepseek-ai/deepseek-harness/discussions/14863#discussioncomment-20215100) | GraphQL `addDiscussionComment` 返回 URL | 已发布 |
 
 > 本轮新增记录由 `scripts/daily-reach.mjs` 写入 `docs/reach/<date>.md`；人工渠道的回帖与结论写回本表，并在总线 `ledger/` 登记。两处不一致时以总线为准。
 

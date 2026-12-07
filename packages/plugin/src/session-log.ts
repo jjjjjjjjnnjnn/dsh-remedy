@@ -1,50 +1,44 @@
-/**
- * Read a DSH v4 session log: one zstd frame per flush, so the reader walks frame
- * starts and merges false boundaries; plain JSONL is returned as-is.
- */
+/** DSH v4 session log reader: single/multi-frame zstd or plain JSONL. */
 
 import { zstdDecompressSync } from 'node:zlib'
 
-const ZSTD_MAGIC = Buffer.from([0x28, 0xb5, 0x2f, 0xfd])
+interface ZstdInfoResult {
+  readonly buffer: Buffer
+  readonly engine: { readonly bytesWritten: number }
+}
 
-function frameStarts(buffer: Buffer): number[] {
-  const starts: number[] = []
-  let cursor = 0
-  while (cursor < buffer.length) {
-    const at = buffer.indexOf(ZSTD_MAGIC, cursor)
-    if (at === -1) break
-    starts.push(at)
-    cursor = at + ZSTD_MAGIC.length
-  }
-  return starts
+const zstdInfo = zstdDecompressSync as unknown as (buf: Buffer, opts: { info: true }) => ZstdInfoResult
+
+function hasMagicAt(buffer: Buffer, offset: number): boolean {
+  return (
+    offset + 4 <= buffer.length &&
+    buffer[offset] === 0x28 &&
+    buffer[offset + 1] === 0xb5 &&
+    buffer[offset + 2] === 0x2f &&
+    buffer[offset + 3] === 0xfd
+  )
 }
 
 /** Decompress a concatenated-frame zstd log, or pass plain JSONL through. */
 export function decompressSessionLog(buffer: Buffer): string {
   if (buffer.length === 0) return ''
-  if (buffer[0] === 0x7b) return buffer.toString('utf8') // `{` — plain JSONL
+  if (buffer[0] === 0x7b) return buffer.toString('utf8')
+  if (!hasMagicAt(buffer, 0)) throw new Error('not a zstd session log: no frame magic at offset 0')
 
-  const starts = frameStarts(buffer)
-  if (starts.length === 0 || starts[0] !== 0) {
-    throw new Error('not a zstd session log: no frame magic at offset 0')
-  }
+  const first = zstdInfo(buffer, { info: true })
+  const firstWritten = first.engine.bytesWritten
+  if (firstWritten >= buffer.length || firstWritten <= 0) return first.buffer.toString('utf8')
 
-  const parts: Buffer[] = []
-  let index = 0
-  while (index < starts.length) {
-    let end = index + 1 < starts.length ? starts[index + 1]! : buffer.length
-    let done = false
-    while (!done) {
-      try {
-        parts.push(zstdDecompressSync(buffer.subarray(starts[index]!, end)))
-        done = true
-      } catch (error) {
-        if (index + 1 >= starts.length) throw error
-        index += 1
-        end = index + 1 < starts.length ? starts[index + 1]! : buffer.length
-      }
+  const parts: Buffer[] = [first.buffer]
+  let offset = firstWritten
+  while (offset < buffer.length) {
+    if (!hasMagicAt(buffer, offset)) {
+      throw new Error(`not a zstd session log: no frame magic at offset ${offset}`)
     }
-    index += 1
+    const next = zstdInfo(buffer.subarray(offset), { info: true })
+    parts.push(next.buffer)
+    if (next.engine.bytesWritten <= 0) break
+    offset += next.engine.bytesWritten
   }
   return Buffer.concat(parts).toString('utf8')
 }

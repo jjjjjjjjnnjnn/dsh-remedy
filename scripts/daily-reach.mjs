@@ -149,7 +149,7 @@ if (process.argv.includes('--json')) {
       window: t.window
     })),
     catalogue,
-    releases: gh.releases === 'unreachable' ? [] : gh.releases,
+    releases: Array.isArray(gh.releases) ? gh.releases : [],
     social: {
       devto: Array.isArray(d) ? d : [],
       reddit,

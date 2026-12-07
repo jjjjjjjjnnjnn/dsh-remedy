@@ -82,9 +82,9 @@ footnote.
 ## Reproduction
 
 ```bash
-node --test tests/unit/capability-drift.test.ts        # 9 cases, negative controls included
-node scripts/record_capability_drift.mjs --stamp <ISO> # refuses to write unless the scanner agrees
-node packages/plugin/dist/cli.js scan ~/.dsh/sessions   # dropped_tools=9
+node --test tests/unit/capability-drift.test.ts                 # 9 cases, negative controls included
+node scripts/record.mjs --kind capability-drift --stamp <ISO> # records dropped_tools from sessionScan
+node packages/plugin/dist/cli.js scan ~/.dsh/sessions         # dropped_tools=9
 ```
 
 ## Numbers this page quotes

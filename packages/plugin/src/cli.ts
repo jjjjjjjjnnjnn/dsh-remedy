@@ -186,9 +186,6 @@ function cmdVerify(args: Args): number {
       continue
     }
     if (fixture.expect.fragments !== undefined) {
-      // A split reports how many top-level objects it proved. A reseal (P-0005)
-      // reports 1 — one call, rewritten — which is not a slice count, so the
-      // engine's own number is the only honest source here.
       const split = splitTopLevelJsonObjects(fixture.arguments)
       const fragments =
         result.status === 'repaired' ? result.fragments : split.ok ? split.slices.length : 0
@@ -237,14 +234,7 @@ function main(argv: readonly string[]): number {
   }
 }
 
-/**
- * Is this module the process entry point? (P-0041)
- *
- * `import.meta.url` is the resolved file; `argv[1]` is what the caller named. npm
- * installs a POSIX bin as a symlink, so the two differ and the old equality guard
- * skipped `main()`: `npx dsh-remedy verify` exited 0 silently. Realpath both sides.
- * A plain `import` never sets `argv[1]` to this file, so tests stay inert.
- */
+/** P-0041: realpath both sides so POSIX npm symlinks dispatch `main()`. */
 export function isEntryPoint(metaUrl: string, argv1: string | undefined): boolean {
   if (argv1 === undefined || argv1 === '') return false
   try {

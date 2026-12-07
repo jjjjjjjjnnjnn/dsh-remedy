@@ -101,7 +101,7 @@ into silence.
 ```powershell
 pnpm run build
 node --test tests/unit/neighbour-hostile.test.ts
-node scripts/probe_hostile_neighbours.mjs --stamp <ISO>
+node scripts/probe.mjs --kind hostile-neighbours --stamp <ISO>
 ```
 
 The probe writes a stamped artifact and a `.sha256`; it refuses to overwrite an existing

@@ -1,18 +1,17 @@
 # Promotion — dsh-remedy
 
 > **发布与渠道状态已统一到本地知识库 `Promotion/` 总线**
-> （`C:\Users\rongj\Desktop\本地知识库\知识库内容\Promotion\`）。
+> （`<home>\Desktop\本地知识库\知识库内容\Promotion\`）。
 > 本文件保留事实卡与历史记录；新的排期、七道门禁与发布台账在总线里，这里不再新增渠道状态。
 
-> 流程、判据与验证见 [PROMOTION-PLAYBOOK.md](PROMOTION-PLAYBOOK.md)。
-> 本文件只放**本项目的**事实卡、草稿与本机现场记录。
+> 流程、判据与验证以知识库 `Promotion/` 总线为准；本文件只放**本项目的**事实卡、草稿与本机现场记录。
 > 数字唯一来源是 `docs/copy/facts/public-repo-facts.md`；对外文字必须经 `scripts/copy_record.mjs` 登记。
 
 ## 0. 与本机知识库宣传总线的边界
 
-负责 Agent 的完整工作顺序见 `docs/AGENT-WORKFLOW.md`；本节只讲宣传状态的归属。
+本节只讲宣传状态的归属。
 
-**唯一宣传状态机在** `C:\Users\rongj\Desktop\本地知识库\知识库内容\Promotion`（知识库宣传总线）。
+**唯一宣传状态机在** `<home>\Desktop\本地知识库\知识库内容\Promotion`（知识库宣传总线）。
 本仓库只负责两件事：**提供事实与读数**（`docs/copy/facts/` 与 `scripts/daily-reach.mjs --json`），
 以及**记录本机实际动作**（`docs/reach/` 是 signal，不是第二份渠道状态）。
 排期（`queue/`）、发布台账（`ledger/`）、事实卡（`facts/`）、评论回收（`inbound/`）与
@@ -48,10 +47,10 @@
 
 ## 2. 渠道状态（读数写进 `docs/distribution/README.md` 与 `docs/reach/`）
 
-| 渠道 | 形式 | 当前状态（2026-11-19） | 下一步 |
+| 渠道 | 形式 | 当前状态（2026-12-07） | 下一步 |
 |---|---|---|---|
-| npm（两包） | 发布 | `latest = 0.4.20`，冷装 `OK 8 fixture(s)` | 每次发版后核对 |
-| GitHub Releases | tag + release | `v0.4.20`，正文与 notes 逐字节相同 | 每次发版后核对 |
+| npm（两包） | 发布 | `latest = 0.5.0`，冷装 `OK 8 fixture(s)` | 每次发版后核对 |
+| GitHub Releases | tag + release | `v0.5.0` 准备就绪（`v0.4.20` 已发布） | 推送并创建 `v0.5.0` |
 | awesome-dsh-plugin | PR + 目录条目 | #14942 / #15072 已合并，条目在 `main` | `catalog-status.mjs` 查是否仍 current |
 | imsai-sh | PR + 商店 | #928 已合并；商店巡检曾停摆（它的 #19） | 只读复查，不重复提 PR |
 | dshopen | issue | #472 已关闭（收录 0.4.4） | 有新版可回帖，不重开 |
@@ -96,9 +95,9 @@ dsh-remedy 0.4.20 已发布：在 DSH 的 llm/stream 接缝上拆开已证实的
 
 | 项 | 值 | 来源 |
 |---|---|---|
-| 版本 | 0.4.20，两包 `latest` | `npm view dsh-remedy version` / 事实包 |
+| 版本 | 0.5.0，两包 `latest` | `npm view dsh-remedy version` / 事实包 |
 | 补丁 | 55 个，全部 `verified`，无新补丁 | `node packages/plugin/dist/cli.js status --json` |
-| 验证 | 465 tests / 6 gates / `--mutate` 6-6 / `cli verify` OK 8 | `pnpm run verify` 等（R85 树） |
+| 验证 | 522 tests / 7 gates / `--mutate` 7-7 / `cli verify` OK 8；62 历史缺陷属性测试 + 11 族隐式不变量；核心热路径 20x–1125x 提速、源码减半 | `pnpm run verify` 等（`0.5.0` 树） |
 | 接缝 | 常驻 `llm/stream` 与 `agent/request-error`，拒绝只抵达 `agent/error` | `docs/compatibility.md` |
 | 平台 | Windows / Linux 实测，macOS 只有 CI job | 事实包 |
 | 外部印证 | 公开 #13983（2026-11-21）在 0.2.2-rc.5 上贴出 `Received arguments:` 后两个完整 JSON 对象；报告测到 18/39 轮挂掉、重试 2/2 成功并要求保留错误文本 | <https://github.com/deepseek-ai/deepseek-harness/discussions/13983> |

@@ -55,7 +55,7 @@
 
 ## 4. remedy 被跳过时，怎么发现
 
-不是靠“感觉”：`record_live_mount.mjs` 在 `counters.streams === 0` 时判定 `unmeasured` 并 **`exit 4`**，
+不是靠“感觉”：`scripts/record.mjs --kind live-mount` 在 `counters.streams === 0` 时判定 `unmeasured` 并 **`exit 4`**，
 不会写一份“安静”的产物。`cli scan` 同样把没有 stream 的会话与有 stream 的会话分开数。
 所以「装了新插件后 remedy 没跑」表现为**没有 stream**，而不是一条绿色的“未发现缺陷”。
 
@@ -101,7 +101,7 @@ dsh-remedy seams --profile desktop            # 已安装包版本，不需要�
 - 它不替代真机 turn：拓扑与开销都只是**前置条件**，接缝是否真的跑过仍由 `data/results/live-*` 说话。
 
 
-## 4. 邻居递来一个我们读不懂的 chunk（P-0053 / P-0054）
+## 4b. 邻居递来一个我们读不懂的 chunk（P-0053 / P-0054）
 
 R68 量的是「谁在链上」；R69 量的是「邻居递给我们的东西不是我们预期的形状时会怎样」，并把结论写成运行时规则：
 
@@ -111,7 +111,7 @@ R68 量的是「谁在链上」；R69 量的是「邻居递给我们的东西不
 - `remedy_unattributed` 是 P-0027 的兜底名，不是 remedy 的私有命名空间。profile 的 `options.tools`
   已经声明它时，`planRescue` 整次放弃，`block-end` 缺名字时也保留原字节，不借用该名。
 - 这仍然不解决顺序与否决：一个外层 listener 不调 `next()`，remedy 还是静默不在链上；
-  这一条只由 `scan_plugin_seams.sh` 的扫描结果与 `unmeasured` 回答。
+  这一条只由 `scripts/scan_plugin_seams.mjs` 的扫描结果与 `unmeasured` 回答。
 
 
 ## 9. 外部反馈印证（2026-11-19）

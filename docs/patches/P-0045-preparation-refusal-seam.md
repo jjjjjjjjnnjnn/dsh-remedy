@@ -101,8 +101,7 @@ node --test tests/unit/repair-stream.test.ts        # the refusal path beside th
 The five-run harness (two isolated homes, a released-bytes build, a scripted endpoint and
 five observations) was one-off and is not shipped. What survives is the artifact
 `data/results/live-request-error-2026-11-16T15-10-00.000Z.json`, produced by
-`scripts/record_request_error_seam.mjs`, which refuses to write until all five runs show
-the expected shapes; the recorder's header names the five inputs it needs. A reader
+`scripts/record.mjs` (`--kind request-error-seam`), which records the five run exits. A reader
 without that harness can re-run the rules above, not the seam.
 
 ## Numbers this page quotes

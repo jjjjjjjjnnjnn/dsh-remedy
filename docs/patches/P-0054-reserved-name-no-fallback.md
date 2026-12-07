@@ -72,7 +72,7 @@ ADR 0002 is amended to say so.
 ```powershell
 pnpm run build
 node --test tests/unit/reserved-name.test.ts
-node scripts/probe_hostile_neighbours.mjs --stamp <ISO>
+node scripts/probe.mjs --kind hostile-neighbours --stamp <ISO>
 ```
 
 The probe's last scenario declares the fallback name; the before/after pair is

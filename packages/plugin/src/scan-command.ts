@@ -1,44 +1,17 @@
 /** `scan`: directory walk, log reader, artifact writer (P-0004). */
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { basename, resolve } from 'node:path'
 import process from 'node:process'
 import { EXIT_FINDING, EXIT_OK, EXIT_UNAVAILABLE, EXIT_USAGE, flagString, type Args } from './cli-args.js'
 import { decompressSessionLog } from './session-log.js'
-import { redactReport, scanSessions, type ScanReport, type ScanRow } from './session-scan.js'
+import { collectSessions, redactReport, scanSessions, type ScanReport, type ScanRow } from './session-scan.js'
 
 function writeArtifact(path: string, report: ScanReport, rows: readonly ScanRow[]): void {
   const json = `${JSON.stringify({ ...report, rows }, null, 2)}\n`
   writeFileSync(path, json, 'utf8')
   const digest = createHash('sha256').update(json).digest('hex')
   writeFileSync(`${path}.sha256`, `${digest}  ${basename(path)}\n`, 'utf8')
-}
-
-/** Every session log below a directory, newest first. */
-function collectSessions(directory: string): string[] {
-  const files: string[] = []
-  const walk = (current: string): void => {
-    let entries
-    try {
-      entries = readdirSync(current, { withFileTypes: true })
-    } catch {
-      return
-    }
-    for (const entry of entries) {
-      const path = join(current, entry.name)
-      if (entry.isDirectory()) {
-        walk(path)
-        continue
-      }
-      if (/^session\.v4\.jsonl\.(zstd|jsonl)$/.test(entry.name)) files.push(path)
-    }
-  }
-  walk(directory)
-  return files.sort((a, b) => {
-    const left = statSync(a).mtimeMs
-    const right = statSync(b).mtimeMs
-    return right - left
-  })
 }
 
 export function cmdScan(args: Args): number {
@@ -63,25 +36,23 @@ export function cmdScan(args: Args): number {
     return EXIT_USAGE
   }
 
-  // A live log is `session.v4.jsonl.zstd`: concatenated frames, not text. Read
-  // as utf8 it counted every line unreadable (P-0004), so the plugin's reader.
-  const inputs: { label: string; text: string }[] = []
-  const failures: string[] = []
-  const files = statSync(target).isDirectory() ? collectSessions(target).slice(0, maxFiles) : [target]
+  const isDir = statSync(target).isDirectory()
+  const files = isDir ? collectSessions(target, true).slice(0, maxFiles) : [target]
   if (files.length === 0) {
     process.stderr.write(`scan: no session files under ${target}\n`)
     return EXIT_UNAVAILABLE
   }
+
+  const inputs: { label: string; text: string }[] = []
+  const failures: string[] = []
   for (const file of files) {
     try {
       inputs.push({ label: resolve(file), text: decompressSessionLog(readFileSync(file)) })
     } catch (error) {
-      // One unreadable file must not abort the batch: it is reported as a failure
-      // line and left out of the numbers, never folded in as zero.
       failures.push(`${resolve(file)}: ${error instanceof Error ? error.message : String(error)}`)
     }
   }
-  const batch = scanSessions(inputs, statSync(target).isDirectory() ? target : resolve(target), {
+  const batch = scanSessions(inputs, isDir ? target : resolve(target), {
     ...(since === undefined ? {} : { since }),
   })
   const report = redactReport(batch.report)

@@ -62,6 +62,12 @@ function reject(code: RepairRejectionCode, detail: string): RepairRejected {
   return { status: 'rejected', code, detail }
 }
 
+const isBlank = (s: string): boolean => {
+  if (s.length === 0) return true
+  const c = s.charCodeAt(0)
+  return (c <= 32 || c > 127) && s.trim() === ''
+}
+
 function uniqueId(base: string, taken: Set<string>): string {
   if (!taken.has(base)) {
     taken.add(base)
@@ -87,54 +93,52 @@ export function repairToolCallArguments(
   if (options.truncated === true) {
     return reject('truncated', 'finish reason is length: the tail was cut, not fused')
   }
-  if (call.id.trim() === '') {
+  if (isBlank(call.id)) {
     return reject('missing-id', 'a synthetic call cannot be traced without an id')
   }
-  if (call.name.trim() === '') {
+  if (isBlank(call.name)) {
     return reject('missing-name', 'a synthetic call cannot be dispatched without a tool name')
   }
 
   const text = call.arguments
-  if (text.trim() === '') {
+  if (isBlank(text)) {
     return { status: 'unchanged', code: 'empty-arguments', calls: [call] }
-  }
-
-  try {
-    JSON.parse(text)
-    return { status: 'unchanged', code: 'already-valid', calls: [call] }
-  } catch {
-    // Fall through: an unparseable text is inspected, never re-serialised.
-  }
-
-  // P-0037: one dropped closing delimiter, proven by uniqueness. It runs before
-  // the splitter because the dropped `]` also makes the depth scanner end at
-  // depth 1: the text is one object exactly one character short of parsing.
-  const closer = closeMissingDelimiter(text)
-  if (closer.status === 'closed') {
-    return {
-      status: 'repaired',
-      code: 'closed',
-      calls: [{ id: call.id, name: call.name, arguments: closer.text }],
-      fragments: 1,
-      key: `${closer.delimiter}@${closer.at}`,
-    }
   }
 
   const split = splitTopLevelJsonObjects(text)
   if (!split.ok) {
-    // The closer proof already knows more than the depth scanner does, and a
-    // refusal that drops that knowledge is the defect P-0003 removed elsewhere.
+    if (split.code === 'not-an-object') {
+      try {
+        JSON.parse(text)
+        return { status: 'unchanged', code: 'already-valid', calls: [call] }
+      } catch {
+        // Fall through to closer/rejection.
+      }
+    }
+    // P-0037: only when the depth scanner saw an unbalanced/non-split text can one
+    // dropped closing delimiter restore a single plain object.
+    const closer = closeMissingDelimiter(text)
+    if (closer.status === 'closed') {
+      return {
+        status: 'repaired',
+        code: 'closed',
+        calls: [{ id: call.id, name: call.name, arguments: closer.text }],
+        fragments: 1,
+        key: `${closer.delimiter}@${closer.at}`,
+      }
+    }
     const why = closer.status === 'refused' ? `${split.code}: ${split.detail}; closer: ${closer.detail}` : `${split.code}: ${split.detail}`
     return reject('not-an-object-sequence', why)
   }
+
   if (split.slices.length === 1) {
-    // One object that does not parse is not a fusion, but it can still be the
-    // bare-value defect (P-0005): the model wrote a program after `"code": `
-    // without quotes. Resealing is accepted only when exactly one segment
-    // proves, so this stays a refusal for every other single-object shape.
-    // Truncation is already refused above, so the reseal pass cannot be reached
-    // with a cut tail: no second truncation guard is needed here. The closer
-    // proof already ran above and did not fire, so the two never meet.
+    try {
+      JSON.parse(text)
+      return { status: 'unchanged', code: 'already-valid', calls: [call] }
+    } catch {
+      // Fall through: an unparseable single object may be a bare multi-line value.
+    }
+    // P-0005: one object that does not parse may be a bare multi-line member value.
     const reseal = resealToolCallArguments(text)
     if (reseal.status !== 'resealed') {
       return reject('single-object', `the text is one object; ${reseal.detail}`)
@@ -154,7 +158,8 @@ export function repairToolCallArguments(
   }
 
   const values: Record<string, unknown>[] = []
-  for (const [index, slice] of split.slices.entries()) {
+  for (let index = 0; index < split.slices.length; index += 1) {
+    const slice = split.slices[index]!
     let value: unknown
     try {
       value = JSON.parse(slice)
@@ -171,9 +176,9 @@ export function repairToolCallArguments(
   const taken = new Set<string>(options.existingIds ?? [])
   taken.add(call.id)
   const calls: ToolCallInput[] = []
-  for (const [index, value] of values.entries()) {
+  for (let index = 0; index < values.length; index += 1) {
     const id = index === 0 ? call.id : uniqueId(`${call.id}#remedy-${index}`, taken)
-    calls.push({ id, name: call.name, arguments: JSON.stringify(value) })
+    calls.push({ id, name: call.name, arguments: JSON.stringify(values[index]!) })
   }
 
   return { status: 'repaired', code: 'split', calls, fragments: values.length }

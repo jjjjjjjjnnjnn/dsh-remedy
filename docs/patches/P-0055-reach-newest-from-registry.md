@@ -74,7 +74,7 @@ the network was healthy.
 pnpm run build
 node --test tests/governance/promotion.test.ts
 node scripts/traffic-report.mjs
-node scripts/record_reach_truth.mjs --stamp <ISO>
+node scripts/record.mjs --kind reach-truth --stamp <ISO>
 ```
 
 The recorder refuses to write unless `newest` is the top two registry versions,

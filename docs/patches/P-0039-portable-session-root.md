@@ -97,7 +97,7 @@ pnpm run build
 node --test tests/unit/session-root.test.ts          # 6 tests
 # On a POSIX host:
 #   node -e "console.log(process.env.USERPROFILE ?? '')"   -> empty
-#   DSH_SESSIONS=$HOME/dsh-l6-home/sessions node scripts/record_session_sample.mjs --until <ISO> --stamp <ISO>
+#   DSH_SESSIONS=$HOME/dsh-l6-home/sessions node scripts/record.mjs --kind session-sample --until <ISO> --stamp <ISO>
 ```
 ## R72 witness
 

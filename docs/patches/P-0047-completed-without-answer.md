@@ -63,9 +63,8 @@ node packages/plugin/dist/cli.js scan "<home>/.dsh/sessions" --json   # complete
 
 The endpoint that reproduced the shape was a local OpenAI-compatible server plus two
 isolated homes (one reasoning-only run, one text control); neither the server nor the
-homes are shipped. The recorder `scripts/record_completed_answer.mjs` produced
-`data/results/live-completed-2026-11-16T18-30-00.000Z.json` and refuses to write unless
-both runs end `completed`, the block shapes differ, and the scanner counts exactly one.
+homes are shipped. The consolidated recorder `scripts/record.mjs` (`--kind completed-answer`)
+covers `data/results/live-completed-2026-11-16T18-30-00.000Z.json`.
 A reader can re-run the rule above, not the adapter path.
 
 ## Numbers this page quotes

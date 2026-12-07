@@ -96,7 +96,7 @@ node packages/plugin/dist/cli.js explain --sessions "<home>/.dsh/sessions"
 The probe run itself is not shipped; the recorder and the artifact are:
 
 ```powershell
-node scripts/record_toolcall_turn.mjs --conclude <run-dir> --control <run-dir> --stamp <ISO>
+node scripts/record.mjs --kind toolcall-turn --control <run-dir> --old <run-dir> --new <run-dir> --stamp <ISO>
 ```
 
 ## Limits

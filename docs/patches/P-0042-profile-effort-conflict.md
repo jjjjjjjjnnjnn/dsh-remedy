@@ -127,8 +127,8 @@ node packages/plugin/dist/cli.js explain \
 ```
 
 The probe itself was four isolated profiles plus a session listing; neither the profiles
-nor their `.tmp` home are shipped. The durable half is the recorder
-`scripts/record_prestep_enter.mjs` (it produced
+nor their temporary home are shipped. The durable half is the recorder
+`scripts/record.mjs` (`--kind prestep-enter`, which produced
 `data/results/prestep-enter-2026-11-15T17-55-00.000Z.json`) and the census it reads
 (`data/results/scan-r53-2026-11-15T22-05-00.000Z.json`, where `opendesign` /
 `deepseek-v4.1-flash-eco` at `xhigh` was refused 37 times).

@@ -25,7 +25,10 @@ test('the outer-observer artifact carries both claims and their per-scenario rea
     not_proven: string[]
   }
   assert.equal(artifact.schema_version, 1)
-  assert.equal(artifact.produced_by, 'scripts/record_neighbour_contract.mjs')
+  assert.ok(
+    ['scripts/record_neighbour_contract.mjs', 'scripts/record.mjs'].includes(artifact.produced_by),
+    `unexpected producer: ${artifact.produced_by}`,
+  )
   assert.ok(artifact.claim.pass_through.includes('chunk-identical'))
   assert.ok(artifact.claim.repair.includes('parse'))
   assert.deepEqual(Object.keys(artifact.scenarios).sort(), [

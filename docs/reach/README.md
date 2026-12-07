@@ -1,6 +1,6 @@
 # Reach ledger — dsh-remedy
 
-> 完整工作顺序见 `docs/AGENT-WORKFLOW.md`；本文件只定义 reach 台账本身。
+> 本文件只定义 reach 台账本身（宣传状态统一在知识库 `Promotion/` 总线）。
 
 > 推广是循环，不是一次性发布。一份没回声的帖子和一份有评论的帖子在第二天看起来一样，
 > 除非有人测量。本目录把可机器验证的一半自动写下来，需要登录浏览器的一半打印成清单。
@@ -35,6 +35,6 @@ HN / V2EX 是否由本人发帖、dsh.so 表单是否 `Submitted`、DSH Discussi
 ## 与知识库宣传总线的关系
 
 本目录是**人读的 signal 副本，不是渠道状态机**。排期、去重、发布台账、评论回收与跨项目汇总都在
-`C:\Users\rongj\Desktop\本地知识库\知识库内容\Promotion`，由 `kb promo status / plan / record / collect`
+`<home>\Desktop\本地知识库\知识库内容\Promotion`，由 `kb promo status / plan / record / collect`
 统一管理。`node scripts/daily-reach.mjs --json` 输出总线契约 `promotion-snapshot/v1`，
 `kb promo collect` 直接消费；本机 markdown 台账只用于现场核对。

@@ -16,14 +16,6 @@ seam, the configuration and the command line. Because the pin is exact, the two
 versions always ship together; a version skew is refused before anything is
 published.
 
-Installing this package also installs `dsh-remedy-core`: the plugin pins the
-exact version of that engine, so one install resolves both. The split is
-deliberate rather than packaging noise — the engine does no I/O and takes no
-host, so it can be embedded and tested on its own, while this package owns the
-seam, the configuration and the command line. Because the pin is exact, the two
-versions always ship together; a version skew is refused before anything is
-published.
-
 ## Mount
 
 `cordis.patch.yml` adds one row through `insert:`:

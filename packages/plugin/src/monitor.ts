@@ -49,9 +49,6 @@ export class RemedyMonitor {
         break
       case 'consumer-abort':
         this.withdrawn += 1
-        // The fixed verdict vocabulary cannot express "undecided buffer
-        // abandoned", so this keeps the counters that stop such a stream from
-        // reading quiet or repaired.
         this.fused += 1
         this.unrepaired += 1
         break

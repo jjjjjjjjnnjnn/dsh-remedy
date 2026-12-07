@@ -1,1044 +1,589 @@
 /**
- * The patch registry: the one list of defects this project claims to fix. Rules are
- * enforced by `scripts/gate_registry.mjs`; a `verified` patch needs a live artifact.
+ * The patch registry: canonical list of defects (`docs/patches/` holds full prose).
+ * Rules enforced by `scripts/gate_registry.mjs`.
  */
 
-import type { PatchRecord } from './types.js'
+import type { PatchRecord, PatchSeverity } from './types.js'
 
-const LIVE_NEIGHBOURS = 'data/results/live-neighbours-2026-11-18T20-00-00.000Z.json'
-const LIVE_REPAIRS = 'data/results/live-repairs-2026-11-18T20-00-00.000Z.json'
-const LIVE_CENSUS = 'data/results/live-census-2026-11-18T22-00-00.000Z.json'
-const LIVE_IDENTITY = 'data/results/live-identity-2026-11-18T22-40-00.000Z.json'
-const LIVE_R72 = 'data/results/live-r72-2026-11-19T00-00-00.000Z.json'
-const LIVE_REACH = 'data/results/live-reach-2026-11-20T09-10-00.000Z.json'
+const DOC = (s: string) => `docs/patches/${s}.md`
+const RES = (s: string) => `data/results/${s}.json`
+const FIX = (s: string) => `data/fixtures/toolcall-fusion/${s}.json`
+const UNIT = (s: string) => `tests/unit/${s}.test.ts`
+const GOV = (s: string) => `tests/governance/${s}.test.ts`
+const E2E = (s: string) => `tests/e2e/${s}.test.ts`
+const SCR = (s: string) => `scripts/${s}.mjs`
+const CORE = (s: string) => `packages/core/src/${s}`
+const PLUG = (s: string) => `packages/plugin/src/${s}`
+
+const LIVE_NEIGHBOURS = RES('live-neighbours-2026-11-18T20-00-00.000Z')
+const LIVE_REPAIRS = RES('live-repairs-2026-11-18T20-00-00.000Z')
+const LIVE_CENSUS = RES('live-census-2026-11-18T22-00-00.000Z')
+const LIVE_IDENTITY = RES('live-identity-2026-11-18T22-40-00.000Z')
+const LIVE_R72 = RES('live-r72-2026-11-19T00-00-00.000Z')
+const LIVE_REACH = RES('live-reach-2026-11-20T09-10-00.000Z')
+const LIVE_LINUX = RES('live-linux-2026-11-15T10-00-00.000Z')
+const LIVE_REQ_ERR = RES('live-request-error-2026-11-16T15-10-00.000Z')
+const PLUG_README = 'packages/plugin/README.md'
+const CORE_README = 'packages/core/README.md'
 const FAIL_OPEN_LIMITS = [
-  'a fail-open stream reads quiet: the foreign chunk moves no counter',
-  'only the fields the wrapper reads are checked; an ignored field is not validated',
-  'a neighbour that returns its own stream or mutates chunks is outside this rule',
+  'fail-open stream reads quiet: foreign chunk moves no counter',
+  'only fields read by wrapper are checked',
+  'neighbour mutating chunks or returning its own stream is out of scope',
 ]
+
+const r = (
+  id: string,
+  title: string,
+  symptom: string,
+  rootCause: string,
+  surface: string,
+  severity: PatchSeverity,
+  evidence: readonly string[],
+  guards: readonly string[],
+  limits: readonly string[],
+  failureClasses?: readonly string[],
+  switchKey?: string,
+): PatchRecord => ({
+  id,
+  title,
+  symptom,
+  rootCause,
+  surface,
+  status: 'verified',
+  severity,
+  evidence,
+  guards,
+  limits,
+  ...(failureClasses === undefined ? {} : { failureClasses }),
+  ...(switchKey === undefined ? {} : { switchKey }),
+})
+
+const d = (
+  id: string,
+  title: string,
+  doc: string,
+  surface: string,
+  severity: PatchSeverity,
+  evidence: readonly string[],
+  guards: readonly string[],
+): PatchRecord =>
+  r(id, title, title, `mechanism: ${DOC(doc)}`, surface, severity, evidence, guards, [`limits: ${DOC(doc)}`])
 
 export const PATCHES: readonly PatchRecord[] = [
-  {
-    id: 'P-0001',
-    title: 'Split fused tool-call arguments into separate calls',
-    symptom:
-      'a tool call fails with `Unexpected non-whitespace character after JSON` because the relay streamed two calls into one index',
-    rootCause:
-      'pi-ai parseToolCallArguments throws MALFORMED_RESPONSE on the concatenation and dsh-agent-loop re-throws it because it is absent from retryableCodes (dsh-llm-pi-ai/lib/index.js:1656, upstream #4427; the chain is in its doc)',
-    surface: 'llm/stream',
-    status: 'verified',
-    severity: 'critical',
-    evidence: [
-      'data/fixtures/toolcall-fusion/session-9045e2ec-seq-526.json',
-      'data/fixtures/toolcall-fusion/valid-two-calls.json',
-      'data/results/live-2026-11-09T17-00-00.000Z.json',
-      'data/results/live-desktop-2026-11-09T19-10-00.000Z.json',
-      'data/results/live-2026-11-12T06-00-00.000Z.json',
-      'data/results/patch-registry-2026-11-09T16-40-00.000Z.json',
-      'data/results/live-2026-11-12T12-20-00.000Z.json',
-      'data/results/malformed-replay-2026-11-12T11-30-00.000Z.json',
-      'data/results/stress-repair-2026-11-12T12-10-00.000Z.json',
+  r(
+    'P-0001',
+    'Split fused tool-call arguments into separate calls',
+    'tool call fails with Unexpected non-whitespace character after JSON on glued calls',
+    'parseToolCallArguments throws MALFORMED_RESPONSE and agent loop re-throws it',
+    'llm/stream',
+    'critical',
+    [
+      FIX('session-9045e2ec-seq-526'),
+      FIX('valid-two-calls'),
+      RES('live-2026-11-09T17-00-00.000Z'),
+      RES('live-desktop-2026-11-09T19-10-00.000Z'),
+      RES('live-2026-11-12T06-00-00.000Z'),
+      RES('patch-registry-2026-11-09T16-40-00.000Z'),
+      RES('live-2026-11-12T12-20-00.000Z'),
+      RES('malformed-replay-2026-11-12T11-30-00.000Z'),
+      RES('stress-repair-2026-11-12T12-10-00.000Z'),
     ],
-    guards: [
-      'tests/unit/json-split.test.ts',
-      'tests/unit/toolcall-repair.test.ts',
-      'tests/unit/repair-stream.test.ts',
-      'tests/unit/plugin-mount.test.ts',
-      'tests/unit/session-log.test.ts',
-      'scripts/gate_registry.mjs',
-      'scripts/record_live_mount.mjs',
-    ],
-    failureClasses: ['MALFORMED_RESPONSE'],
-    switchKey: 'repair',
-    limits: [
-      'cannot recover a call whose tail was cut by max-tokens (finish.reason.kind === length)',
-      'does not fix the relay or adapter that assigned one index to two calls',
-      'does not reorder or rename calls; the first call keeps the original id',
-    ],
-  },
-  {
-    id: 'P-0002',
-    title: 'A rescue must be provable, attributable and atomic',
-    symptom:
-      'a split-out call could run under an empty or wrong tool name, replay without replayState, or commit before a later block of the same stream was rejected',
-    rootCause:
-      'block-end repairs committed as they arrived, one name per index, and stop emitted without replayState: the JSON proof held while the call could still be dispatched wrong',
-    surface: 'llm/stream',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0002-rescue-integrity.md', 'data/fixtures/toolcall-fusion/session-9045e2ec-seq-526.json', 'data/results/live-2026-11-10T14-45-00.000Z.json'],
-    guards: ['tests/unit/repair-stream.test.ts', 'tests/unit/toolcall-repair.test.ts', 'tests/unit/json-split.test.ts', 'scripts/gate_registry.mjs'],
-    failureClasses: ['MALFORMED_RESPONSE'],
-    switchKey: 'repair',
-    limits: [
-      'on rc.1 the adapter never closed a tool-call block; on rc.3 it leaves the surplus to the finish path',
-      'a synthesized block-start is proven on the finish path only (BS-11/BS-18)',
-      'a tool name that arrives twice with different values stays unrepairable',
-    ],
-  },
-  {
-    id: 'P-0003',
-    title: 'A refusal must be observable, and a withdrawal must not read as a repair',
-    symptom:
-      'a stream whose only defect is plain bad JSON read "repair incomplete", and a withdrawn repair was indistinguishable from a fusion nobody could split',
-    rootCause:
-      'recordRejected incremented fused and unrepaired for every rejection whatever its code, so a refusal that never proved a fusion inflated fused — the difference between "we declined" and "we could not" was erased',
-    surface: 'llm/stream',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0003-refusal-observability.md', 'data/results/live-2026-11-10T16-30-00.000Z.json'],
-    guards: ['tests/unit/verdict.test.ts', 'tests/unit/repair-stream.test.ts', 'tests/governance/ledgers.test.ts', 'scripts/gate_registry.mjs'],
-    failureClasses: ['MALFORMED_RESPONSE'],
-    switchKey: 'repair',
-    limits: [
-      'the four verdict states and their order are unchanged: the counts are reported, never judged',
-      'no state name can say "observed, refused, and correctly not repaired"; only the counter row carries it',
-      'old journal lines keep the six-field shape: no migration rewrites them',
-    ],
-  },
-  {
-    id: 'P-0005',
-    title: 'A bare value after a member key must be resealed, or refused — never guessed',
-    symptom:
-      'a tool call fails with `Unexpected token` or `Unexpected end of JSON input` because the model wrote a program, not a JSON string, after `"code":`',
-    rootCause:
-      'a bare unquoted multi-line blob as one member value is neither a fusion nor splittable, so P-0001 refused it as `single-object` and the call never dispatched',
-    surface: 'llm/stream',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0005-bare-value-reseal.md', 'data/fixtures/toolcall-fusion/bare-code-value.json', 'data/results/malformed-replay-2026-11-12T11-30-00.000Z.json', LIVE_REPAIRS],
-    guards: [
-      'tests/unit/reseal.test.ts',
-      'tests/unit/toolcall-repair.test.ts',
-      'tests/unit/repair-stream.test.ts',
-      'tests/unit/verdict.test.ts',
-      'scripts/gate_registry.mjs',
-    ],
-    failureClasses: ['MALFORMED_RESPONSE'],
-    switchKey: 'repair',
-    limits: [
-      'reseals only when exactly one member value proves; two possible resealings is refused as ambiguous',
-      'never touches a truncated call; a duplicate key, doubled colon, missing brace or illegal escape stays a refusal',
-      'keeps the call id: no synthetic identity, and the stream budget is untouched',
-    ],
-  },
-  {
-    id: 'P-0011',
-    title: 'A second seam with no test is a seam nobody has ever run',
-    symptom:
-      'agent/request-error shipped in 0.2.0 behind retryOnMalformed with zero tests, and was wrong three ways: it called next() then overrode the answer, never pruned its budget Map, and would have retried image-offload and credential failures',
-    rootCause:
-      'the listener was written against an assumed contract: a handling listener returns {kind:"retry"} without calling next(), and a waterfall listener that does not own the decision must return next()',
-    surface: 'agent/request-error',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0011-request-error-contract.md', 'data/results/live-request-error-2026-11-16T15-10-00.000Z.json'],
-    guards: ['tests/unit/request-error.test.ts', 'packages/plugin/src/failure-listener.ts'],
-    failureClasses: ['MALFORMED_RESPONSE'],
-    switchKey: 'retryOnMalformed',
-    limits: [
-      'only MALFORMED_RESPONSE is retried; SERVER, TRANSPORT and TIMEOUT self-heal upstream',
-      'the retry budget defaults to 0: nothing is retried unless a deployment asks for it',
-      'the bound is 256 cache entries; an evicted entry lets a very long turn spend a fresh retry',
-      'the live artifact is a synthetic endpoint: it reproduces the adapter failure, not a relay incident',
-    ],
-  },
-  {
-    id: 'P-0012',
-    title: 'One byte cap for two load paths is a cap that taxes the wrong half',
-    symptom:
-      'One byte cap for two load paths is a cap that taxes the wrong half',
-    rootCause:
-      'mechanism and counter-evidence: docs/patches/P-0012-budget-by-load-path.md',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['scripts/lib/budgets.mjs', 'docs/patches/P-0012-budget-by-load-path.md', LIVE_R72],
-    guards: ['scripts/gate_size.mjs', 'tests/governance/budget-split.test.ts'],
-    limits: [
-      'scope, counter-evidence and what is not proven: docs/patches/P-0012-budget-by-load-path.md',
-    ],
-  },
-  {
-    id: 'P-0013',
-    title: 'The failure class this host hits most after fusion was named by nobody',
-    symptom:
-      '37 turns on this host died with UNSUPPORTED_REASONING_EFFORT (one sentence, three workspaces, eleven sessions) while the resident layer said nothing; INVALID_REQUEST, MISSING_CREDENTIAL and EMPTY_RESPONSE were silent too',
-    rootCause:
-      'the refusal is thrown during preparation, before any stream exists: it reaches agent/error, not llm/stream or agent/request-error, and no listener was on it',
-    surface: 'agent/error',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['packages/plugin/src/failure-listener.ts', 'docs/patches/P-0013-named-refusals.md', 'data/results/live-request-error-2026-11-16T15-10-00.000Z.json'],
-    guards: ['tests/unit/preflight.test.ts', 'tests/unit/request-error.test.ts', 'tests/unit/agent-error-naming.test.ts', 'packages/core/src/preflight.ts'],
-    failureClasses: ['UNSUPPORTED_REASONING_EFFORT', 'INVALID_REQUEST', 'MISSING_CREDENTIAL', 'EMPTY_RESPONSE'],
-    switchKey: 'repair',
-    limits: [
-      'naming is always on, never repairs or retries: one named line instead of one dead turn',
-      'preflight is a pure decision, not a mount: nothing wires it into agent/pre-step yet',
-      'a refused level is reported with a suggestion, never silently downgraded',
-      'a model whose metadata lives only in the adapter reads unknown, never assumed',
-    ],
-  },
-  {
-    id: 'P-0004',
-    title: 'A scan must read the log it is pointed at, and a redaction must see every path shape',
-    symptom:
-      '`dsh-remedy scan <session.v4.jsonl.zstd>` reported 0 attempts and one unreadable line per compressed byte, and artifacts citing a session carried the account name in three shapes the redactor could not match',
-    rootCause:
-      'cmdScan read a multi-frame zstd log with readFileSync(file, "utf8") instead of the decompressSessionLog reader the plugin ships, and core/redact.ts matched only a single-backslash C:\\Users\\<name>',
-    surface: 'cli',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0004-scan-fidelity.md', LIVE_CENSUS],
-    guards: [
-      'tests/e2e/cli.test.ts',
-      'tests/unit/session-scan.test.ts',
-      'tests/unit/redact.test.ts',
-      'scripts/gate_ssot.mjs',
-      'scripts/redact_artifacts.mjs',
-    ],
-    limits: [
-      'a filtered scan reports before_since instead of guessing; an unstamped event is unreadable',
-      'one undecompressable file is a failure line and exit 3, not a silent zero',
-      'it does not deduplicate a repair seen by both the journal and the session file',
-      'the live corpus only carries the windows home shape; the other two are fixture-tested',
-    ],
-  },
-  {
-    id: 'P-0006',
-    title: 'A scan that counts only the repairable turns is not a fault map',
-    symptom:
-      '`scan` reported 44 fusion failures of 287 finished turns; the 88 `max-tokens` and 36 `UNSUPPORTED_REASONING_EFFORT` turns were counted nowhere',
-    rootCause:
-      'session-scan.ts returned early on `kind !== "error"` and on `code !== "MALFORMED_RESPONSE"`: a filter for "can this layer repair it" carried into a map of "how the turn ended"',
-    surface: 'cli',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0006-turn-census.md', LIVE_CENSUS],
-    guards: ['tests/unit/session-scan.test.ts', 'tests/e2e/cli.test.ts', 'scripts/gate_registry.mjs'],
-    limits: [
-      'reported, never promoted: the exit code still turns on fused_calls and fusion_failures',
-      'truncated turns stay unfixed; fusion_failures keeps its exact MALFORMED_RESPONSE meaning',
-      'a reason.kind this census does not know is left uncounted, not bucketed',
-    ],
-  },
-  {
-    id: 'P-0007',
-    title: 'A copy channel that reports "exited null" cannot be repaired',
-    symptom:
-      'the two longest outward files could not be regenerated at all: every attempt printed `agy exited null`, so two different faults had one unreadable name',
-    rootCause:
-      'the request (35509 chars for changelog, 33530 for readme) exceeded the 32767-character Windows command line: spawnSync returned ENAMETOOLONG and a null status, as did a timeout kill; transport is now chosen by length',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0007-copy-channel-transport.md', 'docs/copy/manifest.json', LIVE_R72],
-    guards: ['tests/unit/agy-channel.test.ts', 'scripts/gate_copy.mjs', 'scripts/lib/agy-channel.mjs'],
-    limits: [
-      'no retry across transports: it picks one from the request length and reports the failure',
-      'the timeout is raised to half an hour, not removed; a failure is diagnosed, never repaired',
-      'the fact pack is not shortened to fit: argv only serves the smallest briefs',
-    ],
-  },
-  {
-    id: 'P-0008',
-    title: 'A byte budget that no script checks is a suggestion',
-    symptom:
-      'the byte budget was crossed three times in three consecutive patches (55815, 64539, 70389) and every crossing was found by hand after the build',
-    rootCause:
-      'the caps lived only in the fact pack and README.md; nothing under scripts/ read them, so a patch that crossed a line stayed green through the whole suite',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0008-byte-budget-gate.md', 'audit/gate_ledger.json', LIVE_R72],
-    guards: ['scripts/gate_size.mjs', 'tests/governance/ledgers.test.ts', 'scripts/gate.mjs'],
-    limits: [
-      'the gate measures the emitted plugin only: core does not load at startup',
-      'it does not shrink anything; the measured numbers stay what they were when the gate was written',
-      'it does not measure dist/*.d.ts, which is paid at build time rather than load time',
-      'it cannot decide how to split a file that crosses a cap: it only refuses the crossing',
-    ],
-  },
-  {
-    id: 'P-0010',
-    title: 'The npm page documented a CLI that had not existed since 0.3.3',
-    symptom:
-      'packages/plugin/README.md (the page npm renders) and the CLI USAGE disagreed about what scan accepts, and neither admitted a directory, --since or --max-files, all shipped by P-0004',
-    rootCause:
-      'nothing watched either string: gate_copy covers the root outward files, the package README had no output_sha256 and no gate, and no test compared the two strings, so a red result was impossible',
-    surface: 'cli',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0010-cli-usage-truth.md', LIVE_R72],
-    guards: ['tests/unit/cli-usage.test.ts', 'packages/plugin/README.md', 'packages/plugin/src/cli-args.ts'],
-    limits: [
-      'the gate set still does not cover packages/*/README.md: the test compares the two scan lines, not the page as a whole',
-      'moving the page into the copy channel would make it generated, which is a separate decision',
-      'the one-line-per-command rewrite pays for the flag list; the detail lives in the patch document',
-    ],
-  },
-  {
-    id: 'P-0009',
-    title: 'A windowed scan called the one dated line every session starts with unreadable',
-    symptom:
-      '`scan --since` reported one unreadable line per file read: 78 files gave 78 unreadable lines while every byte of them parsed, so the tool said "I could not read this" about the one line every session starts with',
-    rootCause:
-      '`session-scan.ts` required a numeric `time` before applying the window and counted anything else as unreadable; the `session` header carries `createdAt`, not `time`, so every header fell into that branch',
-    surface: 'cli',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0009-session-header-window.md', LIVE_R72],
-    guards: ['tests/unit/session-scan.test.ts', 'tests/e2e/cli.test.ts', 'packages/plugin/src/session-scan.ts'],
-    limits: [
-      'only the `session` header is dated by createdAt; an event with no instant stays unreadable',
-      'a header inside the window adds its instant but no attempts or turns, so the census does not move',
-    ],
-  },
-  {
-    id: 'P-0014',
-    title: 'The project describing itself is the part nothing checked',
-    symptom:
-      'The project describing itself is the part nothing checked',
-    rootCause:
-      'mechanism and counter-evidence: docs/patches/P-0014-description-truth.md',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0014-description-truth.md', 'docs/copy/facts/public-repo-facts.md', LIVE_R72],
-    guards: ['tests/governance/facts-truth.test.ts', 'tests/governance/handoff-truth.test.ts', 'tests/unit/cli-usage.test.ts', 'scripts/copy_record.mjs'],
-    limits: [
-      'scope, counter-evidence and what is not proven: docs/patches/P-0014-description-truth.md',
-    ],
-  },
-  {
-    id: 'P-0015',
-    title: 'The seam nobody mounted because nobody measured what refusing looks like',
-    symptom:
-      'The seam nobody mounted because nobody measured what refusing looks like',
-    rootCause:
-      'mechanism and counter-evidence: docs/patches/P-0015-pre-step-rejection.md',
-    surface: 'profile',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0015-pre-step-rejection.md', LIVE_R72],
-    guards: ['data/results/prestep-probe-2026-11-13T07-45-00.000Z.json', 'scripts/record_prestep_probe.mjs', 'scripts/gate_ssot.mjs'],
-    limits: [
-      'scope, counter-evidence and what is not proven: docs/patches/P-0015-pre-step-rejection.md',
-    ],
-  },
-  {
-    id: 'P-0016',
-    title: 'The command that answers "what covers this" kept its own copy of the answer',
-    symptom:
-      '`explain` answered "what covers this class" from its own COVERAGE and SWITCHES constants, so the registry and the command were two homes for one claim and nothing compared them',
-    rootCause:
-      'the command predates the registry carrying that claim; its local tables were the only map a user read, and a human diff by eye was the only mechanism',
-    surface: 'cli',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['packages/core/src/types.ts', 'packages/plugin/src/explain-command.ts', LIVE_R72],
-    guards: ['tests/governance/coverage-single-source.test.ts', 'tests/e2e/explain.test.ts', 'packages/core/src/registry.ts'],
-    limits: [
-      'moves six claims and no behaviour: the printed table is identical before and after',
-      'switch keys stay a closed vocabulary (repair, retryOnMalformed); another key must be added, not inferred',
-      'a covered-but-unmounted patch still reads covered-and-off: coverage is a claim about the code',
-    ],
-  },
-  {
-    id: 'P-0017',
-    title: 'The two pages npm renders had no mechanism at all',
-    symptom:
-      'The two pages npm renders had no mechanism at all',
-    rootCause:
-      'mechanism and counter-evidence: docs/patches/P-0017-package-readme-prose.md',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['packages/plugin/README.md', 'packages/core/README.md', 'docs/patches/P-0017-package-readme-prose.md', LIVE_R72],
-    guards: ['tests/governance/package-readme-prose.test.ts', 'tests/unit/cli-usage.test.ts'],
-    limits: [
-      'scope, counter-evidence and what is not proven: docs/patches/P-0017-package-readme-prose.md',
-    ],
-  },
-  {
-    id: 'P-0018',
-    title: 'A Windows exit code printed as a bare number sent an operator hunting the wrong cause',
-    symptom:
-      'the publish wrapper printed "npm exited 3221226505" and HTTP-shaped advice, so the operator hunted a credentials problem; that number is Windows 0xC0000409',
-    rootCause:
-      'npmFailureAdvice only understands HTTP codes; a process killed by the Windows runtime has no HTTP answer and fell through to the generic branch',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0018-windows-exit-code.md', LIVE_R72],
-    guards: ['tests/unit/publish.test.ts', 'scripts/publish_packages.mjs'],
-    limits: [
-      'names only the two codes this machine produced (0xC0000409, 0xC0000005); another Windows exception still prints raw',
-      'does not retry the publish: the advice tells the operator to run the direct call',
-      'cannot prove the crash was the runtime rather than npm; it proves no HTTP request was logged',
-      'no live artifact is possible: this is advice printed by a build script',
-    ],
-  },
-  {
-    id: 'P-0019',
-    title: 'The page strangers read first described a project that had stopped existing',
-    symptom:
-      'README.md and README.zh-CN.md described a single-wrapper project of eighteen patches, and repeated that agent/pre-step was unmeasured',
-    rootCause:
-      'gate_copy guards numbers, not shape: it checks that every prose digit exists in the fact pack and never whether the page still describes the product',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'major',
-    evidence: [
-      'docs/patches/P-0019-outward-pages.md',
-      'README.md',
-      'README.zh-CN.md',
-      'packages/plugin/README.md',
-      'packages/core/README.md',
-      LIVE_R72,
-    ],
-    guards: ['tests/unit/cli-usage.test.ts', 'tests/governance/package-readme-prose.test.ts', 'tests/governance/facts-truth.test.ts', 'scripts/gate_copy.mjs'],
-    limits: [
-      'the root README still has no structural guard (BS-13 own family)',
-      'it does not change what npm renders until a release carries the new pages',
-      'no live artifact: these are pages, not a seam',
-    ],
-  },
-  {
-    id: 'P-0020',
-    title: 'A listing that pins git bytes while advertising a registry version installs neither',
-    symptom:
-      'docs/market-index.json declared version 0.3.8 and a git commit in one entry, and that commit carried nineteen patches while 0.3.8 ships thirteen',
-    rootCause:
-      'the guard checked the shape of the pin and never its meaning: any hex commit passed, so every document commit forced a re-pin',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0020-market-source-truth.md', LIVE_R72],
-    guards: ['tests/governance/distribution-entry.test.ts', 'docs/market-index.json'],
-    limits: [
-      'it does not turn the repository into a published artifact: the patches it names stay merged and unreleased',
-      'a git source needs an explicit unreleased marker; "newest" is read at release time',
-      'it fixes the index this project publishes; a third party that already read this repository is out of reach',
-    ],
-  },
-  {
-    id: 'P-0021',
-    title: 'The published package advertised a subpath that never had a module',
-    symptom:
-      'the manifest exported "./retry-listener" -> ./dist/retry-listener.js, a module that never existed (the seam is failure-listener.ts): the import answered ERR_MODULE_NOT_FOUND; it shipped in 0.3.8 and 0.4.0',
-    rootCause:
-      'the test compared the target string against a regex and never the file behind it, so a plausible path passed as well as a real one',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0021-dead-export.md', LIVE_R72],
-    guards: ['tests/unit/package-files.test.ts', 'packages/plugin/package.json'],
-    limits: [
-      'it checks the source tree, not the packed tarball: a module excluded by files would still pass',
-      'it does not check main or bin against src/, although both are pinned by the same test file',
-      'it does not check that an exported subpath is documented, or that a documented subpath is exported',
-    ],
-  },
-  {
-    id: 'P-0022',
-    title: 'The drift test repaired the drift before it looked for it',
-    symptom:
-      'tests/unit/fixtures-sync.test.ts ran sync_fixtures.mjs in write mode and then compared the copy, so the copy step overwrote any drift before the assertion ran; the read-only --check mode existed but no consumer used it',
-    rootCause:
-      'the test was written as setup plus assertion and the setup was the same operation it claimed to verify, so the negative control had nowhere to run',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0022-fixture-check-read-only.md', LIVE_R72],
-    guards: ['tests/unit/fixtures-sync.test.ts', 'scripts/sync_fixtures.mjs'],
-    limits: [
-      'prepack still runs write mode: packing has to create the copy, only the test is read-only first',
-      'the negative control corrupts one fixture; a drift that changes the file set is handled by --check but not exercised',
-      'the --source/--target/--checksums flags are a test seam and nothing pins them beyond this test file',
-    ],
-  },
-  {
-    id: 'P-0023',
-    title: 'The workflow first step was a sentence nobody read',
-    symptom:
-      'The workflow first step was a sentence nobody read',
-    rootCause:
-      'mechanism and counter-evidence: docs/patches/P-0023-patch-doc-mechanism.md',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0023-patch-doc-mechanism.md', LIVE_R72],
-    guards: ['scripts/gate_registry.mjs', 'docs/patches/P-0016-coverage-single-source.md'],
-    limits: [
-      'scope, counter-evidence and what is not proven: docs/patches/P-0023-patch-doc-mechanism.md',
-    ],
-  },
-  {
-    id: 'P-0024',
-    title: 'The two pages npm renders were outside the copy channel',
-    symptom:
-      'both package READMEs were hand-written and absent from docs/copy/manifest.json, so gate_copy never checked their bytes, fact-pack hash or writer',
-    rootCause:
-      'the copy channel was defined as "the outward files at the repository root", so the two package pages were read as package metadata rather than as the first thing a stranger opens',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0024-package-readme-copy-channel.md', 'packages/plugin/README.md', 'packages/core/README.md', LIVE_R72],
-    guards: ['scripts/gate_copy.mjs', 'tests/governance/package-readme-prose.test.ts', 'tests/unit/cli-usage.test.ts'],
-    limits: [
-      'the copy gate checks numbers, bytes and provenance, not truth',
-      'the pages ship inside the tarball, so a change reaches npm only with a release',
-      'the pages stay hand-written prose that is now registered; a generated page is a separate decision',
-    ],
-  },
-  {
-    id: 'P-0025',
-    title: 'An unread profile was reported as a finding',
-    symptom:
-      'An unread profile was reported as a finding',
-    rootCause:
-      'mechanism and counter-evidence: docs/patches/P-0025-explain-unknown-profile.md',
-    surface: 'cli',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['packages/plugin/README.md', LIVE_R72],
-    guards: ['tests/e2e/explain.test.ts', 'packages/plugin/src/explain-command.ts', 'tests/governance/coverage-single-source.test.ts'],
-    limits: [
-      'scope, counter-evidence and what is not proven: docs/patches/P-0025-explain-unknown-profile.md',
-    ],
-  },
-  {
-    id: 'P-0026',
-    title: 'The release procedure had two homes, and the older one was retired',
-    symptom:
-      'docs/PUBLISH.md described the real procedure while the handoff still sent a successor down the retired pnpm-filter path and told them to expect OTP, and its boundary section named a 0.3.5 tarball',
-    rootCause:
-      'handoff-truth checked the status table and the first thing; the release procedure lives after the evidence index, so it was outside the live contract while still being what a successor acts on',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/HANDOFF.md', 'docs/PUBLISH.md', 'scripts/publish_packages.mjs', LIVE_R72],
-    guards: ['tests/governance/release-procedure.test.ts', 'tests/governance/handoff-truth.test.ts'],
-    limits: [
-      'the test pins the shape of the sections, not the truth of every step',
-      'it forbids the retired commands by pattern, so a differently worded wrong command is not caught',
-      'the boundary rule looks for .tmp/ paths and a `latest` version; a stale line phrased without either is still unread',
-    ],
-  },
-  {
-    id: 'P-0027',
-    title: 'A fragment dispatched under a name nobody proved',
-    symptom: 'a fused text gluing two different tools sent the surplus call as the first tool`s name (INVALID_ARGS, measured twice on rc.3)',
-    rootCause:
-      'the rescue proves the JSON split and nothing else; the stream names one tool per index and the engine reused it for every fragment',
-    surface: 'llm/stream',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['data/results/adaptation-0.4.2-on-0.2.2-rc.3-2026-11-13T19-55-00.000Z.json', LIVE_REPAIRS],
-    guards: ['tests/unit/attribution.test.ts', 'packages/plugin/src/repair-stream.ts'],
-    limits: [
-      'the proof needs a required list, a closed schema, or a declared value that breaks its own type',
-      'the fallback name is not a tool, so the model pays one UNKNOWN_TOOL round trip: the cost of not running the wrong tool',
-      'a fragment that satisfies the wrong tool schema is still dispatched as that tool; a schema is a filter',
-      'the declarations come from options.tools; a hand-built call carries none',
-    ],
-  },
-  {
-    id: 'P-0028',
-    title: 'A published sample carried this machine\'s home path',
-    symptom:
-      'every tarball since 0.1.0 shipped a fixture whose fused arguments carried the real workspace path; six patch docs, the handoff, a step review and one artifact carried that account name (reported 2026-11-14)',
-    rootCause:
-      'redaction was wired into the artifact writers and never into the fixture corpus; P-0004 fixed the reader for three path shapes, not the files already tracked',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['data/fixtures/toolcall-fusion/session-9045e2ec-seq-526.json', 'scripts/record_adaptation.mjs', LIVE_R72],
-    guards: ['tests/governance/shipped-samples.test.ts', 'packages/core/src/redact.ts'],
-    limits: [
-      'the fixture now carries <home>, so it is no longer a byte-for-byte copy; its note says so',
-      'the rule forbids an absolute Users/ segment; another shape is caught only by the P-0004 redactor',
-      'docs and artifacts were rewritten in place with unchanged stamps: a repair, not a re-measurement',
-    ],
-  },
-  {
-    id: 'P-0029',
-    title: 'The pointers a successor acts on were prose nobody compared',
-    symptom:
-      'the live handoff called v0.4.2 the newest release after 0.4.5 shipped, its five-minute check still said "# 0.4.1", and PUBLISH.md said npm was at 0.4.2, while every gate stayed green',
-    rootCause:
-      'no rule compared a live version claim with package.json or the byte row: handoff-truth read the evidence index, release-procedure the command shapes, gate_size only the caps',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0029-live-pointers.md', LIVE_R72],
-    guards: ['tests/governance/handoff-truth.test.ts', 'tests/governance/release-procedure.test.ts', 'scripts/gate_size.mjs'],
-    limits: [
-      'offline: the row is compared with package.json, not npm, so it can name a tag nobody published',
-      'the release body was compared by hand, which is not a mechanism',
-      'the channel rows in docs/distribution/README.md are dated readings no test reads',
-    ],
-  },
-  {
-    id: 'P-0030',
-    title: 'The name check read required and nothing else, and its counter was a running total',
-    symptom:
-      'a declaration with no required list proved nothing, so a fragment kept the stream name even when its schema rejected it; and one repair\'s unattributed count landed on every later repair in the same stream ([1,1] instead of [1,0])',
-    rootCause:
-      'the check was written against an imagined schema: dsh-tools never sets additionalProperties (dsh-tools/lib/index.js:800-808), so an undeclared key is not proof; the counter bug was a scoping mistake above the per-decision loop',
-    surface: 'llm/stream',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0030-attribution-proof.md', 'packages/core/src/attribute.ts', LIVE_REPAIRS],
-    guards: ['tests/unit/attribute.test.ts', 'tests/unit/attribution.test.ts', 'packages/plugin/src/repair-stream.ts'],
-    limits: [
-      'the live turn witnesses the closed-schema half; the per-decision counter half stays unit-tested',
-      'an open schema cannot prove a fragment foreign by its keys, which is every first-party tool',
-      'fits is not identity: a fragment valid for the named tool is still dispatched as that tool',
-      'only the dsh-tools dialect was read; another dialect reads unproven more often, the safe direction',
-    ],
-  },
-  {
-    id: 'P-0031',
-    title: 'The engine every mount loads had no budget, and a comment said it did',
-    symptom:
-      'The engine every mount loads had no budget, and a comment said it did',
-    rootCause:
-      'mechanism and counter-evidence: docs/patches/P-0031-core-budget.md',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0031-core-budget.md', LIVE_R72],
-    guards: ['scripts/gate_size.mjs', 'scripts/lib/budgets.mjs', 'tests/governance/budget-split.test.ts'],
-    limits: [
-      'scope, counter-evidence and what is not proven: docs/patches/P-0031-core-budget.md',
-    ],
-  },
-  {
-    id: 'P-0032',
-    title: 'The ledger carried the narrative its patch docs already carried',
-    symptom:
-      'The ledger carried the narrative its patch docs already carried',
-    rootCause:
-      'mechanism and counter-evidence: docs/patches/P-0032-registry-ledger-dedup.md',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0032-registry-ledger-dedup.md', 'packages/core/src/registry.ts', 'scripts/lib/budgets.mjs', 'data/results/patch-registry-2026-11-14T15-56-00.000Z.json', LIVE_R72],
-    guards: ['scripts/gate_size.mjs', 'tests/governance/ledgers.test.ts'],
-    limits: [
-      'scope, counter-evidence and what is not proven: docs/patches/P-0032-registry-ledger-dedup.md',
-    ],
-  },
-  {
-    id: 'P-0033',
-    title: 'A tool call with no identity was refused and then dispatched anyway',
-    symptom:
-      'a block whose id and name were both empty (measured `0.2.2-rc.3`, #13211) was counted as refused and passed through, so the host persisted a call with an empty callId and the V4 session could never resume',
-    rootCause:
-      'the block-end rejection path was written for fusion refusals, where passing the original through fails the turn visibly; an identity refusal does not fail visibly: it persists a call the host cannot dispatch',
-    surface: 'llm/stream',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0033-empty-identity.md', 'packages/plugin/src/repair-stream.ts', 'data/results/live-empty-call-2026-11-14T16-02-00.000Z.json', LIVE_IDENTITY],
-    guards: ['tests/unit/repair-stream.test.ts', 'scripts/gate_size.mjs'],
-    limits: [
-      'the adapter that emits an incomplete call is not fixed: this seam names it and keeps the session resumable',
-      'a block that is both fused and empty is refused before any split (missing-id fires first)',
-      'the verdict stays quiet: the rejected event is the only record',
-      'arguments that parse to a non-object are untouched (the other half of #12064)',
-    ],
-  },
-  {
-    id: 'P-0034',
-    title: 'A failed stream that no refusal explained was booked as a quiet one',
-    symptom:
-      'a turn ended with MALFORMED_RESPONSE and the journal booked nothing: no `errors`, no `refused`, no event (upstream #11337: a reasoning block, then an unsupported stop reason, turn dies)',
-    rootCause:
-      '`isFusionFailure` read the code alone, so every MALFORMED_RESPONSE inherited the fusion path\'s assumption that a refusal had already booked it',
-    surface: 'llm/stream',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0034-unbooked-failure.md', 'packages/plugin/src/repair-stream.ts', LIVE_REPAIRS],
-    guards: ['tests/unit/repair-stream.test.ts', 'scripts/gate_size.mjs'],
-    limits: [
-      'the adapter is not fixed: `stopReason()` still rejects `refusal`, so the turn still ends; this seam names it',
-      'the verdict is untouched, so `quiet` still means the fusion defect was not seen',
-      'the live turn carries the failure from a neighbour at the seam, not from the adapter that produces it',
-    ],
-  },
-  {
-    id: 'P-0035',
-    title: 'A patch-layer row promised a module nothing resolved',
-    symptom:
-      'every `name:` in `cordis.patch.yml` promises an importable module and neither this repository nor the host checks before load time; #12318 shows the cost: `never started`, every resume fails',
-    rootCause:
-      'the namespace gate checked the shape of the rows but never resolved one against the exports it points into, so a rename in `src/` was only caught by a stranger installing the tarball',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0035-patch-row-resolution.md', 'packages/plugin/cordis.patch.yml', LIVE_R72],
-    guards: ['tests/governance/profile-patch-resolution.test.ts', 'scripts/gate_namespace.mjs'],
-    limits: [
-      'it proves a row resolves, not that the host loads it',
-      'a declared package is accepted, which is not proof of its subpath',
-      'it runs in the suite, not at load time',
-    ],
-  },
-  {
-    id: 'P-0036',
-    title: 'The host erased the id a delta-only stream had proved',
-    symptom: 'a delta-only tool call assembled as `id: ""` and the session could not resume (upstream #8653)',
-    rootCause:
-      'assembler.ts:72 assigns toolCallId unguarded while :73 guards the name, and :115 falls back only from null',
-    surface: 'llm/stream',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0036-delta-identity.md', 'packages/plugin/src/repair-stream.ts', LIVE_REPAIRS],
-    guards: ['tests/unit/repair-stream.test.ts', 'scripts/gate_size.mjs'],
-    limits: [
-      'the host is not fixed; a different real id on one index passes through, so id-collision-split stays open',
-      'the live turn is assembled from deltas by the host; the pi-ai adapter always emits a block-end, so P-0033 covers that path',
-    ],
-  },
-  {
-    id: 'P-0037',
-    title: 'One dropped closing delimiter killed the turn, and no proof was tried',
-    symptom:
-      'a nested argument one `]` short (upstream #12819: expected "," or "]" after an array element, three times in one session) was refused as `single-object` and re-thrown, so the whole turn died',
-    rootCause:
-      'the single-object branch had two outcomes, a proven reseal or a refusal, and a text one delimiter from parsing was neither; the splitter never saw it (`unbalanced: input ends at depth 1`)',
-    surface: 'llm/stream',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0037-missing-closer.md', 'data/fixtures/toolcall-fusion/missing-array-closer.json', 'data/results/live-linux-2026-11-15T10-00-00.000Z.json'],
-    guards: ['tests/unit/closer.test.ts', 'tests/unit/toolcall-repair.test.ts', 'scripts/gate_size.mjs', 'data/fixtures/toolcall-fusion/ambiguous-closer.json'],
-    limits: [
-      'pi-ai route only: dsh-llm-deepseek reports "tool input is invalid JSON" without the text, so nothing reaches this seam',
-      'a missing final delimiter and an ambiguous text are refused, never guessed',
-      'verified on Linux against a scripted provider, not a model turn: the repair and dispatch are live, the shape is synthesized',
-    ],
-  },
-  {
-    id: 'P-0038',
-    title: 'The redaction was written on one platform and shipped to three',
-    symptom:
-      'The redaction was written on one platform and shipped to three',
-    rootCause:
-      'mechanism and counter-evidence: docs/patches/P-0038-cross-platform-home-paths.md',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0038-cross-platform-home-paths.md', 'data/results/live-linux-2026-11-15T10-00-00.000Z.json', LIVE_R72],
-    guards: ['tests/unit/redact-platform.test.ts', 'tests/unit/redact.test.ts', 'packages/core/src/redact.ts'],
-    limits: [
-      'scope, counter-evidence and what is not proven: docs/patches/P-0038-cross-platform-home-paths.md',
-    ],
-  },
-  {
-    id: 'P-0039',
-    title: 'A recorder that only worked on Windows, and said "no sessions" when it failed',
-    symptom:
-      'A recorder that only worked on Windows, and said "no sessions" when it failed',
-    rootCause:
-      'mechanism and counter-evidence: docs/patches/P-0039-portable-session-root.md',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0039-portable-session-root.md', 'scripts/lib/session-root.mjs', 'data/results/live-linux-2026-11-15T10-00-00.000Z.json', LIVE_R72],
-    guards: ['tests/unit/session-root.test.ts'],
-    limits: [
-      'scope, counter-evidence and what is not proven: docs/patches/P-0039-portable-session-root.md',
-    ],
-  },
-  {
-    id: 'P-0040',
-    title: 'The acceptance recorder owned a fixture count the package owns',
-    symptom:
-      'a green published package was recorded as a failed install: verify printed eight PASS lines and OK 8 fixture(s), and the recorder still answered "verify did not print OK 6 fixture(s)" because it looked for a literal six',
-    rootCause:
-      'R49 added two canonical fixtures, so the count became eight in three places and stayed six in a fourth: record_install_acceptance.mjs carried both a regex and a claimed string with the old number',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0040-acceptance-fixture-count.md', 'scripts/lib/acceptance.mjs', 'data/results/install-acceptance-2026-11-15T12-20-00.000Z.json', LIVE_R72],
-    guards: ['tests/unit/acceptance.test.ts'],
-    limits: [
-      'the criterion is the count plus every PASS line, not fixture contents: verify still owns what each case must decide',
-      'it cannot name the drifted fixture; sync_fixtures --check does',
-      'an npm exec that exits 0 with no output is still a failure',
-    ],
-  },
-  {
-    id: 'P-0041',
-    title: 'The installed CLI was silent on Linux, and exited 0',
-    symptom:
-      'the installed bin printed nothing and exited 0 on Linux (and by the same code path on macOS), while node dist/cli.js verify printed the full result: the one command every acceptance and README quotes verified nothing',
-    rootCause:
-      'the entry guard compared import.meta.url with pathToFileURL(process.argv[1]), and npm installs a POSIX bin as a symlink, so the two differ and main() never ran; Windows installs a .cmd shim with the real path',
-    surface: 'cli',
-    status: 'verified',
-    severity: 'critical',
-    evidence: ['docs/patches/P-0041-cli-bin-symlink.md', 'packages/plugin/src/cli.ts', 'data/results/live-linux-2026-11-15T10-00-00.000Z.json'],
-    guards: ['tests/unit/cli-entry.test.ts', 'tests/e2e/cli.test.ts'],
-    limits: [
-      '0.4.11 carries the old guard: the fix ships in 0.4.12, and 0.4.11 stays installable but silent through its bin',
-      'the fix makes the command run; it adds no output of its own',
-    ],
-  },
-  {
-    id: 'P-0042',
-    title: 'The profile and the refusal never met, and the seam cannot move the level',
-    symptom:
-      'the host refused `reasoningEffort: xhigh` 37 times on one route while the profile still fixed it: the census had the count and the profile had the level, and nothing compared them',
-    rootCause:
-      'P-0013 named the class and `scan` counted it by code, but the level lived only inside the host sentence; `agent/pre-step` `enter` cannot change a selection the loop fixed, and `reject` is disqualified on desktop',
-    surface: 'cli',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0042-profile-effort-conflict.md', 'packages/plugin/src/explain-command.ts', 'data/results/prestep-enter-2026-11-15T17-55-00.000Z.json', LIVE_R72],
-    guards: ['tests/unit/refused-effort.test.ts'],
-    limits: [
-      'it names the conflict and exits 1; only changing the profile stops the next dead turn, and it never clamps',
-      'a profile that omits reasoningEffort produces no finding, even when the UI selected a refused level',
-    ],
-  },
-  {
-    id: 'P-0043',
-    title: 'The guard written for a fixture could not see it',
-    symptom:
-      'the 0.4.13 tarball carries this machine\'s account name in `fixtures/toolcall-fusion/bare-code-value.json`, and the P-0028 guard written for that file was green on it',
-    rootCause:
-      'the guard allowed two separators before `Users`, but the fixture is a JSON string, so one backslash becomes four; a second artifact leaked the name as a bare `ls -l` token no path rule sees',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0043-shipped-sample-guard-shape.md', 'data/fixtures/toolcall-fusion/bare-code-value.json', 'data/results/live-linux-2026-11-15T15-00-00.000Z.json', LIVE_R72],
-    guards: ['tests/governance/shipped-samples.test.ts'],
-    limits: [
-      'the 0.4.13 tarball still carries the name: a published version is fixed forward, not rewritten',
-      'the guard runs after the fact; the writer knows only path shapes',
-    ],
-  },
-  {
-    id: 'P-0044',
-    title: 'A truncated turn was counted, and nobody asked whether it answered',
-    symptom:
-      '`scan` reported 88 `max-tokens` turns on this machine and none of them said whether the user saw anything; 88 of them ended with no text and no tool call (upstream #12347 recorded the empty final answer on a headless run)',
-    rootCause:
-      'the census reads `turn/end` only, and `assistant/message` carries the block types that answer the second half of the question; nothing in `session-scan.ts` had ever looked at one',
-    surface: 'cli',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0044-turn-answered.md', 'packages/core/src/answer.ts', 'data/results/scan-r55-2026-11-16T10-20-00.000Z.json', LIVE_CENSUS],
-    guards: ['tests/unit/turn-answer.test.ts', 'tests/e2e/cli.test.ts'],
-    limits: [
-      'it does not repair, retry or re-end a truncation; the host decides when to stop',
-      'it counts `max_tokens` only: a `completed` turn with only reasoning is upstream #13169 and needs its own evidence',
-      'a partial text counts as answered, because the user saw words; whether they were useful is not provable here',
-    ],
-  },
-  {
-    id: 'P-0045',
-    title: 'A refusal thrown before the stream starts never reaches the seam that names it',
-    symptom:
-      'a requested effort the adapter does not map dies in prepareCall with UNSUPPORTED_REASONING_EFFORT; the loop catch emits `agent/error`, never `agent/request-error` (37 such turns here)',
-    rootCause:
-      '`agent/request-error` is dispatched only after a started stream fails (dsh-agent-loop line 942); prepareCall throws before that and the loop catch emits `agent/error` instead (line 657)',
-    surface: 'agent/error',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0045-preparation-refusal-seam.md', 'packages/plugin/src/failure-listener.ts', 'data/results/live-request-error-2026-11-16T15-10-00.000Z.json'],
-    guards: ['tests/unit/agent-error-naming.test.ts', 'tests/unit/request-error.test.ts'],
-    limits: [
-      '`agent/error` has no decision: it names a failure and cannot retry or change the turn',
-      'one `(turn, step, code)` set is shared with `agent/request-error`, so a failure both seams see is named once',
-      'one route measured; another adapter may throw the refusal after opening a stream',
-    ],
-  },
-  {
-    id: 'P-0046',
-    title: 'The first screens were one patch short and one release behind',
-    symptom:
-      'The first screens were one patch short and one release behind',
-    rootCause:
-      'mechanism and counter-evidence: docs/patches/P-0046-public-page-completeness.md',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0046-public-page-completeness.md', LIVE_R72],
-    guards: ['tests/governance/public-pages-complete.test.ts'],
-    limits: [
-      'scope, counter-evidence and what is not proven: docs/patches/P-0046-public-page-completeness.md',
-    ],
-  },
-  {
-    id: 'P-0047',
-    title: 'A turn that finished without answering anyone was never counted',
-    symptom:
-      'A turn that finished without answering anyone was never counted',
-    rootCause:
-      'mechanism and counter-evidence: docs/patches/P-0047-completed-without-answer.md',
-    surface: 'cli',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0047-completed-without-answer.md', 'packages/plugin/src/session-scan.ts', LIVE_R72],
-    guards: ['tests/unit/completed-answer.test.ts', 'tests/e2e/cli.test.ts'],
-    limits: [
-      'scope, counter-evidence and what is not proven: docs/patches/P-0047-completed-without-answer.md',
-    ],
-  },
-  {
-    id: 'P-0048',
-    title: 'The platform boundary was prose, and prose is not a criterion',
-    symptom:
-      'every page said macOS not measured while the workflow had two jobs, so no darwin process ran the suite and a darwin-only break would land green',
-    rootCause:
-      'the sentence described a CI that did not exist: nothing recorded which platforms run, so not measured meant three different things',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0048-macos-ci-criterion.md', '.github/workflows/ci.yml', LIVE_R72],
-    guards: ['docs/patches/P-0048-macos-ci-criterion.md', '.github/workflows/ci.yml'],
-    limits: [
-      'CI is not a host: no `data/results/live-*`, so no patch may claim `verified` on it',
-      'it proves the suite and gates pass on darwin, not that the desktop app mounts there',
-      'weaker than the hand-run Linux evidence, which also measures the byte account and the installed bin',
-      'the first push that carries it is the measurement',
-    ],
-  },
-  {
-    id: 'P-0049',
-    title: 'The pack counted a project it no longer described',
-    symptom:
-      'the pack said 41 patches against 48, named P-0013 on the seam P-0045 moved it off, listed 8 CLI and 21 build-side ids against 10 and 24, and CHANGELOG stopped at 0.4.15 while 0.4.16 shipped',
-    rootCause:
-      'gate_copy compares outward files with the pack and facts-truth read four claims: nothing compared the pack with the registry',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0049-fact-pack-census.md', 'tests/governance/fact-pack-census.test.ts', LIVE_R72],
-    guards: ['tests/governance/fact-pack-census.test.ts', 'tests/governance/facts-truth.test.ts'],
-    limits: [
-      'presence and counts, not placement: the prose beside an id is not read',
-      'the census is parsed from the bullet shape used today, so a rewrite turns the rule red rather than wrong',
-      'changelog headers are read, not contents; the published version stays the pack own claim',
-    ],
-  },
-  {
-    id: 'P-0050',
-    title: 'A resumed session can lose a tool it already called, and nothing counted it',
-    symptom:
-      'upstream #12348: a resume stops declaring a tool this session used and the host answers UNKNOWN_TOOL; nothing read a request/header here',
-    rootCause:
-      'scan read attempts, turns and codes, never request/header, so no rule compared a header with what the session had already called',
-    surface: 'cli',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0050-capability-drift.md', 'data/results/capability-drift-2026-11-17T04-40-00.000Z.json', LIVE_CENSUS],
-    guards: ['tests/unit/capability-drift.test.ts', 'tests/unit/session-scan.test.ts'],
-    limits: [
-      'it proves the request set lost a tool the session used, not what the model remembers',
-      'a drop nobody called, and a call made only after the drop, are both refused',
-      'it counts resume and change alike, cannot see a provider that sends no header, and names no verdict',
-    ],
-  },
-  {
-    id: 'P-0051',
-    title: 'explain had no word for the tool a resume dropped',
-    symptom:
-      'P-0050 counted lost tools in scan; explain printed turn endings only, so the shape #12348 reports stayed invisible where a decision is made',
-    rootCause: 'explain kept turns, codes and refused efforts from the scan report and dropped dropped_tools',
-    surface: 'cli',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0051-explain-drift.md', 'data/results/explain-drift-2026-11-17T10-05-00.000Z.json', LIVE_CENSUS],
-    guards: ['tests/e2e/explain-drift.test.ts'],
-    limits: [
-      'a finding, not a coverage row: coverage needs a resident seam',
-      'it names the request set moving, never what the model remembers; restoring it is out of scope',
-      'a session with no request/header is unmeasured, not clean',
-    ],
-  },
-  {
-    id: 'P-0052',
-    title: 'A completed turn can end on the tool call the UI does not read',
-    symptom:
-      'upstream #12741: a long tool loop finishes `completed` on a step that still carries a tool call, and the UI shows only tool rows; scan counted the tool call as an answer (P-0044)',
-    rootCause:
-      'the host ends a step with tool calls only when a tool result carries `concludesTurn` (`dsh-agent-loop/src/agent.ts:592-603`), and ui-chat accepts only a final step with no tool-call block (`turn-process.ts:160-161`)',
-    surface: 'cli',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0052-completed-on-tool-call.md', 'data/results/live-toolcall-2026-11-17T13-30-00.000Z.json', LIVE_R72],
-    guards: ['tests/unit/on-tool-call.test.ts', 'tests/e2e/explain-toolcall.test.ts'],
-    limits: [
-      'a counter, not a repair: the host decides to conclude and the UI decides what is visible',
-      'counts completed only; a max_tokens turn on a tool call keeps P-0044 meaning',
-      'a finding, not a coverage row: no resident seam',
-    ],
-  },
-  {
-    id: 'P-0053',
-    title: "A chunk the wrapper cannot read became this plugin's exception",
-    symptom:
-      'a null chunk, a block-end whose arguments is not a string, a block-end with no block, or a finish with no reason ended the turn with a TypeError raised by remedy',
-    rootCause:
-      'the loop cast every yielded value and read type / block.type / block.arguments.trim() / reason.kind without a shape check, and the outer catch only recognised a proven fusion',
-    surface: 'llm/stream',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0053-fail-open-foreign-chunks.md', 'data/results/hostile-neighbours-2026-11-18T11-30-00.000Z.json', LIVE_NEIGHBOURS],
-    guards: ['tests/unit/neighbour-hostile.test.ts'],
-    limits: [
-      ...FAIL_OPEN_LIMITS,
-      'a null chunk and a block-end with no block stay unattributable: the host reads the same field and fails the same way',
-    ],
-  },
-  {
-    id: 'P-0054',
-    title: 'The fallback name was borrowed even when the profile already owned it',
-    symptom:
-      'a profile that declares remedy_unattributed received a repaired fragment under that name, and a nameless block-end was dispatched with it too',
-    rootCause:
-      'both dispatch sites (the foreign fragment in planRescue and the missing-name branch) wrote UNATTRIBUTED_NAME without asking whether options.tools already used it',
-    surface: 'llm/stream',
-    status: 'verified',
-    severity: 'major',
-    evidence: ['docs/patches/P-0054-reserved-name-no-fallback.md', 'data/results/hostile-neighbours-2026-11-18T11-30-00.000Z.json', LIVE_NEIGHBOURS],
-    guards: ['tests/unit/reserved-name.test.ts'],
-    limits: [
-      'a rescue that might not have needed the fallback name is abandoned on purpose',
-      'it only sees the declarations the request carries; a later or hidden tool is invisible',
-      'the abandoned rescue is visible only as the provider error, with no counter of its own',
-    ],
-  },
-  {
-    id: 'P-0055',
-    title: 'The reach metric called a window key "newest"',
-    symptom:
-      'the 2026-11-20 reach file named 0.4.19/0.4.18 as newest although 0.4.20 was published the day before, so two days of latest share compared different pairs of versions',
-    rootCause:
-      'latestShare sorted the npm download-window keys; a release published after the window closed has no row and was silently excluded, and the test imported the I/O script that could exit 2',
-    surface: 'scripts',
-    status: 'verified',
-    severity: 'minor',
-    evidence: ['docs/patches/P-0055-reach-newest-from-registry.md', LIVE_REACH],
-    guards: ['tests/governance/promotion.test.ts', 'scripts/record_reach_truth.mjs'],
-    limits: [
-      'a share with missing versions is a lower bound, not comparable across days',
-      'the registry defines published; the download window defines rows, and the two can disagree',
-      'download counts are machine readings, not users',
-    ],
-  },
+    [UNIT('json-split'), UNIT('toolcall-repair'), UNIT('repair-stream'), UNIT('plugin-mount'), UNIT('session-log'), SCR('gate_registry'), SCR('record')],
+    ['refuses max-tokens cuts', 'does not fix upstream relay', 'first call keeps original id'],
+    ['MALFORMED_RESPONSE'],
+    'repair',
+  ),
+  r(
+    'P-0002',
+    'A rescue must be provable, attributable and atomic',
+    'split call could run under empty/wrong name or commit before later block failed',
+    'block-end repairs committed eagerly without stream atomicity or replayState',
+    'llm/stream',
+    'major',
+    [DOC('P-0002-rescue-integrity'), FIX('session-9045e2ec-seq-526'), RES('live-2026-11-10T14-45-00.000Z')],
+    [UNIT('repair-stream'), UNIT('toolcall-repair'), UNIT('json-split'), SCR('gate_registry')],
+    ['synthesized block-start proven on finish only', 'conflicting names stay unrepairable'],
+    ['MALFORMED_RESPONSE'],
+    'repair',
+  ),
+  r(
+    'P-0003',
+    'A refusal must be observable, and a withdrawal must not read as a repair',
+    'plain bad JSON read "repair incomplete" and withdrawn repairs looked unrepairable',
+    'recordRejected incremented fused and unrepaired for every rejection',
+    'llm/stream',
+    'minor',
+    [DOC('P-0003-refusal-observability'), RES('live-2026-11-10T16-30-00.000Z')],
+    [UNIT('verdict'), UNIT('repair-stream'), GOV('ledgers'), SCR('gate_registry')],
+    ['verdict states unchanged', 'old journal lines keep six-field shape'],
+    ['MALFORMED_RESPONSE'],
+    'repair',
+  ),
+  r(
+    'P-0005',
+    'A bare value after a member key must be resealed, or refused — never guessed',
+    'tool call fails when model writes an unquoted multi-line blob after "code":',
+    'bare multi-line blob is one object, refused as single-object by P-0001',
+    'llm/stream',
+    'major',
+    [DOC('P-0005-bare-value-reseal'), FIX('bare-code-value'), RES('malformed-replay-2026-11-12T11-30-00.000Z'), LIVE_REPAIRS],
+    [UNIT('reseal'), UNIT('toolcall-repair'), UNIT('repair-stream'), UNIT('verdict'), SCR('gate_registry')],
+    ['reseals only on unique proven candidate', 'refuses truncated calls', 'keeps original call id'],
+    ['MALFORMED_RESPONSE'],
+    'repair',
+  ),
+  r(
+    'P-0011',
+    'A second seam with no test is a seam nobody has ever run',
+    'agent/request-error overrode next(), leaked Map, and retried non-retryable codes',
+    'assumed waterfall contract differed from cordis retry/next() semantics',
+    'agent/request-error',
+    'major',
+    [DOC('P-0011-request-error-contract'), LIVE_REQ_ERR],
+    [UNIT('request-error'), PLUG('failure-listener.ts')],
+    ['only MALFORMED_RESPONSE retried', 'retry budget defaults to 0', '256-entry LRU bound'],
+    ['MALFORMED_RESPONSE'],
+    'retryOnMalformed',
+  ),
+  d('P-0012', 'One byte cap for two load paths is a cap that taxes the wrong half', 'P-0012-budget-by-load-path', 'scripts', 'minor', [SCR('lib/budgets'), DOC('P-0012-budget-by-load-path'), LIVE_R72], [SCR('gate_size'), GOV('budget-split')]),
+  r(
+    'P-0013',
+    'The failure class this host hits most after fusion was named by nobody',
+    'UNSUPPORTED_REASONING_EFFORT, INVALID_REQUEST, MISSING_CREDENTIAL, EMPTY_RESPONSE died silently',
+    'preparation refusals reach agent/error before any stream exists',
+    'agent/error',
+    'major',
+    [PLUG('failure-listener.ts'), DOC('P-0013-named-refusals'), LIVE_REQ_ERR],
+    [UNIT('preflight'), UNIT('request-error'), UNIT('agent-error-naming'), CORE('preflight.ts')],
+    ['naming never repairs or retries', 'preflight is pure', 'never silently downgrades'],
+    ['UNSUPPORTED_REASONING_EFFORT', 'INVALID_REQUEST', 'MISSING_CREDENTIAL', 'EMPTY_RESPONSE'],
+    'repair',
+  ),
+  r(
+    'P-0004',
+    'A scan must read the log it is pointed at, and a redaction must see every path shape',
+    'scan read zstd as UTF-8 and redact matched only single-backslash Windows paths',
+    'cmdScan skipped decompressSessionLog; redact missed escaped/slashed/POSIX shapes',
+    'cli',
+    'major',
+    [DOC('P-0004-scan-fidelity'), LIVE_CENSUS],
+    [E2E('cli'), UNIT('session-scan'), UNIT('redact'), SCR('gate_ssot'), SCR('probe')],
+    ['filtered scan reports before_since', 'undecompressable file exits 3', 'no cross-journal dedup'],
+  ),
+  r(
+    'P-0006',
+    'A scan that counts only the repairable turns is not a fault map',
+    'scan hid max-tokens and UNSUPPORTED_REASONING_EFFORT turn endings',
+    'session-scan returned early on non-error or non-MALFORMED_RESPONSE turns',
+    'cli',
+    'minor',
+    [DOC('P-0006-turn-census'), LIVE_CENSUS],
+    [UNIT('session-scan'), E2E('cli'), SCR('gate_registry')],
+    ['reported only; exit code turns on fusion findings', 'unknown reason.kind uncounted'],
+  ),
+  r(
+    'P-0007',
+    'A copy channel that reports "exited null" cannot be repaired',
+    'long outward copy requests exceeded Windows 32767-char argv limit',
+    'spawnSync argv exceeded OS limit; transport selects argv vs stdin by length',
+    'scripts',
+    'minor',
+    [DOC('P-0007-copy-channel-transport'), 'docs/copy/manifest.json', LIVE_R72],
+    ['tests/property/governance-bugs.test.ts', SCR('gate_copy'), SCR('lib/copy-policy')],
+    ['no retry across transports', 'diagnoses failure without shortening fact pack'],
+  ),
+  r(
+    'P-0008',
+    'A byte budget that no script checks is a suggestion',
+    'byte budget crossings went unnoticed until manual post-build checks',
+    'caps existed only in prose docs rather than an automated gate script',
+    'scripts',
+    'minor',
+    [DOC('P-0008-byte-budget-gate'), 'audit/gate_ledger.json', LIVE_R72],
+    [SCR('gate_size'), GOV('ledgers'), SCR('gate')],
+    ['measures emitted .js only', 'refuses crossings without splitting files'],
+  ),
+  r(
+    'P-0010',
+    'The npm page documented a CLI that had not existed since 0.3.3',
+    'packages/plugin/README.md and CLI USAGE disagreed on scan flags',
+    'no test compared CLI USAGE against packages/plugin/README.md',
+    'cli',
+    'minor',
+    [DOC('P-0010-cli-usage-truth'), LIVE_R72],
+    [UNIT('cli-usage'), PLUG_README, PLUG('cli-args.ts')],
+    ['checks command usage parity only'],
+  ),
+  r(
+    'P-0009',
+    'A windowed scan called the one dated line every session starts with unreadable',
+    'scan --since counted every session header line as unreadable',
+    'session-scan checked numeric time and missed session header createdAt',
+    'cli',
+    'minor',
+    [DOC('P-0009-session-header-window'), LIVE_R72],
+    [UNIT('session-scan'), E2E('cli'), PLUG('session-scan.ts')],
+    ['only session headers date by createdAt', 'in-window header adds no attempts/turns'],
+  ),
+  d('P-0014', 'The project describing itself is the part nothing checked', 'P-0014-description-truth', 'scripts', 'major', [DOC('P-0014-description-truth'), 'docs/copy/facts/public-repo-facts.md', LIVE_R72], [GOV('facts-truth'), GOV('handoff-truth'), UNIT('cli-usage'), SCR('copy_record')]),
+  d('P-0015', 'The seam nobody mounted because nobody measured what refusing looks like', 'P-0015-pre-step-rejection', 'profile', 'major', [DOC('P-0015-pre-step-rejection'), LIVE_R72], [RES('prestep-probe-2026-11-13T07-45-00.000Z'), SCR('record'), SCR('gate_ssot')]),
+  r(
+    'P-0016',
+    'The command that answers "what covers this" kept its own copy of the answer',
+    'explain read local COVERAGE/SWITCHES tables instead of registry PATCHES',
+    'explain predated failureClasses/switchKey fields on PatchRecord',
+    'cli',
+    'minor',
+    [CORE('types.ts'), PLUG('explain-command.ts'), LIVE_R72],
+    [GOV('coverage-single-source'), E2E('explain'), CORE('registry.ts')],
+    ['switch keys are a closed vocabulary (repair, retryOnMalformed)'],
+  ),
+  d('P-0017', 'The two pages npm renders had no mechanism at all', 'P-0017-package-readme-prose', 'scripts', 'minor', [PLUG_README, CORE_README, DOC('P-0017-package-readme-prose'), LIVE_R72], [GOV('package-readme-prose'), UNIT('cli-usage')]),
+  r(
+    'P-0018',
+    'A Windows exit code printed as a bare number sent an operator hunting the wrong cause',
+    'publish wrapper printed raw Windows NTSTATUS 3221226505 with HTTP advice',
+    'npmFailureAdvice handled only HTTP errors and ignored Windows exception codes',
+    'scripts',
+    'minor',
+    [DOC('P-0018-windows-exit-code'), LIVE_R72],
+    [UNIT('publish'), SCR('publish_packages')],
+    ['names 0xC0000409 and 0xC0000005 only', 'does not auto-retry publish'],
+  ),
+  r(
+    'P-0019',
+    'The page strangers read first described a project that had stopped existing',
+    'README pages described stale patch counts and unmeasured seams',
+    'gate_copy checked digits against fact pack, not structural accuracy',
+    'scripts',
+    'major',
+    [DOC('P-0019-outward-pages'), 'README.md', 'README.zh-CN.md', PLUG_README, CORE_README, LIVE_R72],
+    [UNIT('cli-usage'), GOV('package-readme-prose'), GOV('facts-truth'), SCR('gate_copy')],
+    ['pages only, not a runtime seam'],
+  ),
+  r(
+    'P-0020',
+    'A listing that pins git bytes while advertising a registry version installs neither',
+    'market-index.json mixed a released version with an unreleased git commit SHA',
+    'guard checked hex shape only, not release vs git-source consistency',
+    'scripts',
+    'major',
+    [DOC('P-0020-market-source-truth'), LIVE_R72],
+    [GOV('distribution-entry'), 'docs/market-index.json'],
+    ['requires explicit unreleased marker for git pins', 'governs local index only'],
+  ),
+  r(
+    'P-0021',
+    'The published package advertised a subpath that never had a module',
+    'package.json exported ./retry-listener pointing to a missing module',
+    'test validated export string pattern without checking file existence',
+    'scripts',
+    'minor',
+    [DOC('P-0021-dead-export'), LIVE_R72],
+    [UNIT('package-files'), 'packages/plugin/package.json'],
+    ['checks source tree rather than packed tarball'],
+  ),
+  r(
+    'P-0022',
+    'The drift test repaired the drift before it looked for it',
+    'fixtures-sync.test.ts ran write mode before asserting sync',
+    'test setup overwrote fixture drift before the check ran',
+    'scripts',
+    'minor',
+    [DOC('P-0022-fixture-check-read-only'), LIVE_R72],
+    [UNIT('fixtures-sync'), SCR('sync_fixtures')],
+    ['prepack still runs write mode; negative control corrupts one fixture'],
+  ),
+  d('P-0023', 'The workflow first step was a sentence nobody read', 'P-0023-patch-doc-mechanism', 'scripts', 'minor', [DOC('P-0023-patch-doc-mechanism'), LIVE_R72], [SCR('gate_registry'), DOC('P-0016-coverage-single-source')]),
+  r(
+    'P-0024',
+    'The two pages npm renders were outside the copy channel',
+    'package READMEs were absent from docs/copy/manifest.json',
+    'copy channel originally tracked root outward files only',
+    'scripts',
+    'minor',
+    [DOC('P-0024-package-readme-copy-channel'), PLUG_README, CORE_README, LIVE_R72],
+    [SCR('gate_copy'), GOV('package-readme-prose'), UNIT('cli-usage')],
+    ['copy gate checks numbers, bytes, and provenance'],
+  ),
+  d('P-0025', 'An unread profile was reported as a finding', 'P-0025-explain-unknown-profile', 'cli', 'minor', [PLUG_README, LIVE_R72], [E2E('explain'), PLUG('explain-command.ts'), GOV('coverage-single-source')]),
+  r(
+    'P-0026',
+    'The release procedure had two homes, and the older one was retired',
+    'HANDOFF.md described retired pnpm-filter steps conflicting with PUBLISH.md',
+    'handoff-truth did not guard release procedure section after evidence index',
+    'scripts',
+    'minor',
+    ['docs/HANDOFF.md', 'docs/PUBLISH.md', SCR('publish_packages'), LIVE_R72],
+    [GOV('release-procedure'), GOV('handoff-truth')],
+    ['forbids retired commands by pattern'],
+  ),
+  r(
+    'P-0027',
+    'A fragment dispatched under a name nobody proved',
+    'surplus split fragment ran under first tool name and failed with INVALID_ARGS',
+    'stream assigned one tool name per index and reused it blindly across splits',
+    'llm/stream',
+    'major',
+    [RES('adaptation-0.4.2-on-0.2.2-rc.3-2026-11-13T19-55-00.000Z'), LIVE_REPAIRS],
+    [UNIT('attribution'), PLUG('repair-stream.ts')],
+    ['proof needs schema violation', 'fallback name pays one UNKNOWN_TOOL round trip'],
+  ),
+  r(
+    'P-0028',
+    'A published sample carried this machine\'s home path',
+    'shipped fixture and artifacts carried local workspace user path',
+    'redaction ran on artifact writers but not tracked fixtures',
+    'scripts',
+    'minor',
+    [FIX('session-9045e2ec-seq-526'), SCR('record'), LIVE_R72],
+    [GOV('shipped-samples'), CORE('redact.ts')],
+    ['fixture carries <home> placeholder rather than raw path'],
+  ),
+  r(
+    'P-0029',
+    'The pointers a successor acts on were prose nobody compared',
+    'live handoff version pointers drifted behind shipped releases',
+    'no test compared handoff version claims against package.json',
+    'scripts',
+    'minor',
+    [DOC('P-0029-live-pointers'), LIVE_R72],
+    [GOV('handoff-truth'), GOV('release-procedure'), SCR('gate_size')],
+    ['compares against local package.json offline'],
+  ),
+  r(
+    'P-0030',
+    'The name check read required and nothing else, and its counter was a running total',
+    'open schemas ignored type/enum/const violations and unattributed counts leaked across repairs',
+    'fragmentFit checked required[] only; repair-stream kept counter outside per-decision loop',
+    'llm/stream',
+    'minor',
+    [DOC('P-0030-attribution-proof'), CORE('attribute.ts'), LIVE_REPAIRS],
+    [UNIT('attribute'), UNIT('attribution'), PLUG('repair-stream.ts')],
+    ['open schema cannot prove foreign by extra keys alone', 'fits is not identity'],
+  ),
+  d('P-0031', 'The engine every mount loads had no budget, and a comment said it did', 'P-0031-core-budget', 'scripts', 'minor', [DOC('P-0031-core-budget'), LIVE_R72], [SCR('gate_size'), SCR('lib/budgets'), GOV('budget-split')]),
+  d('P-0032', 'The ledger carried the narrative its patch docs already carried', 'P-0032-registry-ledger-dedup', 'scripts', 'minor', [DOC('P-0032-registry-ledger-dedup'), CORE('registry.ts'), SCR('lib/budgets'), RES('patch-registry-2026-11-14T15-56-00.000Z'), LIVE_R72], [SCR('gate_size'), GOV('ledgers')]),
+  r(
+    'P-0033',
+    'A tool call with no identity was refused and then dispatched anyway',
+    'block-end with empty id and name passed through and broke V4 session resume (#13211)',
+    'block-end rejection passed original block through even when identity was missing',
+    'llm/stream',
+    'major',
+    [DOC('P-0033-empty-identity'), PLUG('repair-stream.ts'), RES('live-empty-call-2026-11-14T16-02-00.000Z'), LIVE_IDENTITY],
+    [UNIT('repair-stream'), SCR('gate_size')],
+    ['missing-id refuses before split', 'non-object parseable args stay untouched'],
+  ),
+  r(
+    'P-0034',
+    'A failed stream that no refusal explained was booked as a quiet one',
+    'MALFORMED_RESPONSE without prior refusal booked nothing in journal (#11337)',
+    'isFusionFailure assumed every MALFORMED_RESPONSE had already been booked',
+    'llm/stream',
+    'major',
+    [DOC('P-0034-unbooked-failure'), PLUG('repair-stream.ts'), LIVE_REPAIRS],
+    [UNIT('repair-stream'), SCR('gate_size')],
+    ['turn still fails; seam books the error cleanly'],
+  ),
+  r(
+    'P-0035',
+    'A patch-layer row promised a module nothing resolved',
+    'cordis.patch.yml module rename broke startup only at tarball install time (#12318)',
+    'namespace gate checked YAML shape without resolving module exports',
+    'scripts',
+    'minor',
+    [DOC('P-0035-patch-row-resolution'), 'packages/plugin/cordis.patch.yml', LIVE_R72],
+    [GOV('profile-patch-resolution'), SCR('gate_namespace')],
+    ['verifies export resolution in suite, not host runtime'],
+  ),
+  r(
+    'P-0036',
+    'The host erased the id a delta-only stream had proved',
+    'delta-only tool call assembled with id: "" and broke resume (#8653)',
+    'host assembler overwrote proven delta id when block-end omitted it',
+    'llm/stream',
+    'major',
+    [DOC('P-0036-delta-identity'), PLUG('repair-stream.ts'), LIVE_REPAIRS],
+    [UNIT('repair-stream'), SCR('gate_size')],
+    ['preserves delta-proven id; distinct non-empty ids pass through'],
+  ),
+  r(
+    'P-0037',
+    'One dropped closing delimiter killed the turn, and no proof was tried',
+    'nested argument missing one ] failed as single-object (#12819)',
+    'single-object path tried reseal only and never checked unique closer restoration',
+    'llm/stream',
+    'major',
+    [DOC('P-0037-missing-closer'), FIX('missing-array-closer'), LIVE_LINUX],
+    [UNIT('closer'), UNIT('toolcall-repair'), SCR('gate_size'), FIX('ambiguous-closer')],
+    ['pi-ai route only', 'missing final delimiter and ambiguous sites stay refused'],
+  ),
+  d('P-0038', 'The redaction was written on one platform and shipped to three', 'P-0038-cross-platform-home-paths', 'scripts', 'major', [DOC('P-0038-cross-platform-home-paths'), LIVE_LINUX, LIVE_R72], [UNIT('redact-platform'), UNIT('redact'), CORE('redact.ts')]),
+  d('P-0039', 'A recorder that only worked on Windows, and said "no sessions" when it failed', 'P-0039-portable-session-root', 'scripts', 'minor', [DOC('P-0039-portable-session-root'), SCR('lib/session-root'), LIVE_LINUX, LIVE_R72], [UNIT('session-root')]),
+  r(
+    'P-0040',
+    'The acceptance recorder owned a fixture count the package owns',
+    'install acceptance rejected OK 8 fixture(s) because it hardcoded 6',
+    'acceptance recorder duplicated fixture count instead of reading data/fixtures',
+    'scripts',
+    'major',
+    [DOC('P-0040-acceptance-fixture-count'), SCR('lib/acceptance'), RES('install-acceptance-2026-11-15T12-20-00.000Z'), LIVE_R72],
+    [UNIT('acceptance')],
+    ['checks count and PASS lines; sync_fixtures --check checks drift'],
+  ),
+  r(
+    'P-0041',
+    'The installed CLI was silent on Linux, and exited 0',
+    'installed POSIX bin symlink exited 0 with no output',
+    'isEntryPoint compared import.meta.url against unresolved symlink argv[1]',
+    'cli',
+    'critical',
+    [DOC('P-0041-cli-bin-symlink'), PLUG('cli.ts'), LIVE_LINUX],
+    [UNIT('cli-entry'), E2E('cli')],
+    ['fixed forward in 0.4.12+'],
+  ),
+  r(
+    'P-0042',
+    'The profile and the refusal never met, and the seam cannot move the level',
+    'explain ignored profile reasoningEffort conflicts against UNSUPPORTED_REASONING_EFFORT turns',
+    'scan counted failure class without comparing against mounted profile effort selection',
+    'cli',
+    'major',
+    [DOC('P-0042-profile-effort-conflict'), PLUG('explain-command.ts'), RES('prestep-enter-2026-11-15T17-55-00.000Z'), LIVE_R72],
+    [UNIT('refused-effort')],
+    ['reports conflict and exits 1; never clamps profile'],
+  ),
+  r(
+    'P-0043',
+    'The guard written for a fixture could not see it',
+    'bare-code-value fixture leaked Windows user path despite shipped-samples guard',
+    'regex missed JSON-escaped quadruple backslashes before Users',
+    'scripts',
+    'major',
+    [DOC('P-0043-shipped-sample-guard-shape'), FIX('bare-code-value'), RES('live-linux-2026-11-15T15-00-00.000Z'), LIVE_R72],
+    [GOV('shipped-samples')],
+    ['fixed forward after 0.4.13'],
+  ),
+  r(
+    'P-0044',
+    'A truncated turn was counted, and nobody asked whether it answered',
+    'scan counted max-tokens endings without reporting answered vs unanswered',
+    'census read turn/end only and ignored prior assistant/message content blocks',
+    'cli',
+    'major',
+    [DOC('P-0044-turn-answered'), CORE('answer.ts'), RES('scan-r55-2026-11-16T10-20-00.000Z'), LIVE_CENSUS],
+    [UNIT('turn-answer'), E2E('cli')],
+    ['counts max_tokens answerability without retrying'],
+  ),
+  r(
+    'P-0045',
+    'A refusal thrown before the stream starts never reaches the seam that names it',
+    'prepareCall UNSUPPORTED_REASONING_EFFORT errors never reached agent/request-error',
+    'dsh-agent-loop emits agent/error on prepareCall throws; listener was on wrong seam',
+    'agent/error',
+    'major',
+    [DOC('P-0045-preparation-refusal-seam'), PLUG('failure-listener.ts'), LIVE_REQ_ERR],
+    [UNIT('agent-error-naming'), UNIT('request-error')],
+    ['agent/error names failure only; shares deduplication cache with request-error'],
+  ),
+  d('P-0046', 'The first screens were one patch short and one release behind', 'P-0046-public-page-completeness', 'scripts', 'minor', [DOC('P-0046-public-page-completeness'), LIVE_R72], [GOV('public-pages-complete')]),
+  d('P-0047', 'A turn that finished without answering anyone was never counted', 'P-0047-completed-without-answer', 'cli', 'major', [DOC('P-0047-completed-without-answer'), PLUG('session-scan.ts'), LIVE_R72], [UNIT('completed-answer'), E2E('cli')]),
+  r(
+    'P-0048',
+    'The platform boundary was prose, and prose is not a criterion',
+    'CI ran Linux and Windows only while docs claimed macOS untested',
+    'ci.yml lacked a macOS verify job',
+    'scripts',
+    'minor',
+    [DOC('P-0048-macos-ci-criterion'), '.github/workflows/ci.yml', LIVE_R72],
+    [DOC('P-0048-macos-ci-criterion'), '.github/workflows/ci.yml'],
+    ['CI proves suite on darwin, not desktop app mount'],
+  ),
+  r(
+    'P-0049',
+    'The pack counted a project it no longer described',
+    'public-repo-facts.md counts and seam lists drifted behind registry',
+    'no governance test compared fact-pack counts/IDs with PATCHES',
+    'scripts',
+    'minor',
+    [DOC('P-0049-fact-pack-census'), GOV('fact-pack-census'), LIVE_R72],
+    [GOV('fact-pack-census'), GOV('facts-truth')],
+    ['checks presence and counts, not adjacent prose'],
+  ),
+  r(
+    'P-0050',
+    'A resumed session can lose a tool it already called, and nothing counted it',
+    'resume/change request/header dropped previously called tools causing UNKNOWN_TOOL (#12348)',
+    'session-scan ignored request/header tool declarations',
+    'cli',
+    'major',
+    [DOC('P-0050-capability-drift'), RES('capability-drift-2026-11-17T04-40-00.000Z'), LIVE_CENSUS],
+    [UNIT('capability-drift'), UNIT('session-scan')],
+    ['counts previously called tools dropped by resume/change only'],
+  ),
+  r(
+    'P-0051',
+    'explain had no word for the tool a resume dropped',
+    'explain omitted dropped_tools reported by scan',
+    'explain discarded dropped_tools when summarizing scan report',
+    'cli',
+    'minor',
+    [DOC('P-0051-explain-drift'), RES('explain-drift-2026-11-17T10-05-00.000Z'), LIVE_CENSUS],
+    [E2E('explain-drift')],
+    ['finding only; cannot restore lost tools'],
+  ),
+  r(
+    'P-0052',
+    'A completed turn can end on the tool call the UI does not read',
+    'completed turn ending on tool-call was miscounted as answered (#12741)',
+    'answer census treated final tool-call block as answered without separate counter',
+    'cli',
+    'minor',
+    [DOC('P-0052-completed-on-tool-call'), RES('live-toolcall-2026-11-17T13-30-00.000Z'), LIVE_R72],
+    [UNIT('on-tool-call'), E2E('explain-toolcall')],
+    ['counts completed turns ending on tool-call only'],
+  ),
+  r(
+    'P-0053',
+    "A chunk the wrapper cannot read became this plugin's exception",
+    'null chunk, non-string arguments, missing block, or missing finish reason threw TypeError',
+    'llm/stream loop read chunk fields without runtime shape guards',
+    'llm/stream',
+    'major',
+    [DOC('P-0053-fail-open-foreign-chunks'), RES('hostile-neighbours-2026-11-18T11-30-00.000Z'), LIVE_NEIGHBOURS],
+    [UNIT('neighbour-hostile')],
+    [...FAIL_OPEN_LIMITS, 'null chunk and block-end without block stay unattributable'],
+  ),
+  r(
+    'P-0054',
+    'The fallback name was borrowed even when the profile already owned it',
+    'profile declaring remedy_unattributed received repaired fragments under its own tool name',
+    'dispatch sites emitted UNATTRIBUTED_NAME without checking options.tools',
+    'llm/stream',
+    'major',
+    [DOC('P-0054-reserved-name-no-fallback'), RES('hostile-neighbours-2026-11-18T11-30-00.000Z'), LIVE_NEIGHBOURS],
+    [UNIT('reserved-name')],
+    ['abandons rescue when fallback name is already declared in options.tools'],
+  ),
+  r(
+    'P-0055',
+    'The reach metric called a window key "newest"',
+    'latestShare derived newest two versions from download window keys instead of npm registry',
+    'releases published after window end had no row and were silently dropped',
+    'scripts',
+    'minor',
+    [DOC('P-0055-reach-newest-from-registry'), LIVE_REACH],
+    [GOV('promotion'), SCR('record')],
+    ['share with missing versions is a lower bound, marked comparable: false'],
+  ),
 ]
 
+const BY_ID = new Map<string, PatchRecord>(PATCHES.map((patch) => [patch.id, patch]))
 
-/** Look up one patch by id. */
+/** Look up one patch by id in O(1). */
 export function findPatch(id: string): PatchRecord | undefined {
-  return PATCHES.find((patch) => patch.id === id)
+  return BY_ID.get(id)
 }
 
 export interface RegistryProblem {
@@ -1047,11 +592,6 @@ export interface RegistryProblem {
 }
 
 const ID_PATTERN = /^P-\d{4}$/
-/**
- * The seams a patch may name. `scripts` is the build side — the copy channel,
- * the gates, the recorders — and it is a surface because a broken recorder
- * silently turns "unknown" into "green".
- */
 const SURFACES = new Set(['llm/stream', 'agent/request-error', 'agent/error', 'cli', 'profile', 'scripts'])
 
 /**

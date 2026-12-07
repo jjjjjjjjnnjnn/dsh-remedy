@@ -1,0 +1,508 @@
+{
+  "schema_version": 1,
+  "produced_by": "scripts/collect_leads.mjs",
+  "generated_at": "2026-12-07T16:50:00.000Z",
+  "source": {
+    "git_head": "19c36248084028a23f9496a4413beb92374649fa",
+    "terms": [
+      "MALFORMED",
+      "STREAM_CLOSED",
+      "empty tool",
+      "parallel tool",
+      "session resume"
+    ]
+  },
+  "intake": {
+    "sources": [
+      {
+        "id": "S-DSH",
+        "ok": true,
+        "counts": {
+          "terms": 5,
+          "discussions_by_term": [
+            {
+              "term": "MALFORMED",
+              "discussionCount": 346,
+              "returned": 20
+            },
+            {
+              "term": "STREAM_CLOSED",
+              "discussionCount": 36,
+              "returned": 20
+            },
+            {
+              "term": "empty tool",
+              "discussionCount": 1039,
+              "returned": 20
+            },
+            {
+              "term": "parallel tool",
+              "discussionCount": 232,
+              "returned": 20
+            },
+            {
+              "term": "session resume",
+              "discussionCount": 874,
+              "returned": 20
+            }
+          ],
+          "unique_discussions": 90,
+          "already_in_ledger": 28,
+          "new_candidates": 62
+        },
+        "detail": {
+          "candidates": [
+            {
+              "number": 15071,
+              "title": "[Bug] `refusal` stop reason is turned into MALFORMED_RESPONSE, so a model refusal looks like an app crash",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/15071",
+              "updatedAt": "2026-12-07T07:58:21Z"
+            },
+            {
+              "number": 14676,
+              "title": "Tool-call argument parse failure aborts the whole turn instead of retrying (malformed JSON args)",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14676",
+              "updatedAt": "2026-12-03T12:29:32Z"
+            },
+            {
+              "number": 14521,
+              "title": "llm-deepseek: unknown stop reasons (pause_turn, model_context_window_exceeded, ...) fail as MALFORMED_RESPONSE",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14521",
+              "updatedAt": "2026-11-29T05:54:29Z"
+            },
+            {
+              "number": 14761,
+              "title": "Dropped string quotes in streamed tool-call arguments abort the turn (different from #14676)",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14761",
+              "updatedAt": "2026-12-02T18:15:27Z"
+            },
+            {
+              "number": 14866,
+              "title": "[Bug] SSE keepalive frames (comment lines and event-only frames) abort healthy streams",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14866",
+              "updatedAt": "2026-12-04T05:05:50Z"
+            },
+            {
+              "number": 14618,
+              "title": "DeepSeek refusal 拒答：0.2.1 的 MALFORMED_RESPONSE 已在 0.2.2-rc.5 修复，另附 2 条改进建议",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14618",
+              "updatedAt": "2026-11-30T13:39:43Z"
+            },
+            {
+              "number": 15005,
+              "title": "[Bug] A message injected without `role`/`id` is persisted, then every turn fails with 422 \"missing field `role`\" — and the session may not reopen",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/15005",
+              "updatedAt": "2026-12-06T09:53:11Z"
+            },
+            {
+              "number": 14449,
+              "title": "遇到 stop_reason=refusal 被报成 MALFORMED_RESPONSE，整轮直接中断，大家都是怎么绕过去的？",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14449",
+              "updatedAt": "2026-11-27T15:37:28Z"
+            },
+            {
+              "number": 13986,
+              "title": "Deepseek v4.1 flash-1017:Thinking has been interrupt",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/13986",
+              "updatedAt": "2026-11-21T15:51:14Z"
+            },
+            {
+              "number": 8603,
+              "title": "[Bug] Flash 900-second processing timeout is masked as `SSE event type mismatch`",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/8603",
+              "updatedAt": "2026-11-27T04:16:22Z"
+            },
+            {
+              "number": 12723,
+              "title": "[Bug] Assistant stream can stay silent indefinitely before the first content block — no first-token deadline, SSE heartbeats keep the idle watchdog alive",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/12723",
+              "updatedAt": "2026-11-30T06:41:08Z"
+            },
+            {
+              "number": 6783,
+              "title": "Degraded response generation and poor compatibility with Gemini models",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/6783",
+              "updatedAt": "2026-11-16T14:17:57Z"
+            },
+            {
+              "number": 4972,
+              "title": "llm-deepseek: STREAM_CLOSED on providers that send finish_reason but no trailing [DONE] sentinel",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/4972",
+              "updatedAt": "2026-08-29T02:28:11Z"
+            },
+            {
+              "number": 13397,
+              "title": "[Bug][LiveShare] viewer 点「继续生成」发出的 retry 不计入 viewer turn，续跑那一轮不受共享限制（0.2.2-rc.2 / rc.3）",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/13397",
+              "updatedAt": "2026-11-15T09:25:27Z"
+            },
+            {
+              "number": 14751,
+              "title": "[Bug] 会话因进程退出中断后不出现「继续生成」：continuation 投影只认 error 失败码，漏掉 reason.kind=interrupted",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14751",
+              "updatedAt": "2026-12-02T12:07:54Z"
+            },
+            {
+              "number": 6725,
+              "title": "【bug】一次会话中出现两次\"卡住\"：界面在数分钟内没有任何输出，用户无法区分\"在跑\"还是\"已死\"",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/6725",
+              "updatedAt": "2026-09-15T09:32:04Z"
+            },
+            {
+              "number": 3677,
+              "title": "调用第三方key存在异常中断问题",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/3677",
+              "updatedAt": "2026-09-24T13:18:13Z"
+            },
+            {
+              "number": 2374,
+              "title": "[Bug] Configuring third-party OpenAI-compatible gateways: STREAM_CLOSED error message is too vague to root-cause",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/2374",
+              "updatedAt": "2026-08-26T22:24:47Z"
+            },
+            {
+              "number": 388,
+              "title": "Bugfix: parseSse raises STREAM_CLOSED when a compatible gateway closes right after data: [DONE]",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/388",
+              "updatedAt": "2026-08-13T17:09:17Z"
+            },
+            {
+              "number": 14828,
+              "title": "Agent stalls in a tool-call loop: an unrelated tool with no goal, then repeated wait calls",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14828",
+              "updatedAt": "2026-12-06T20:19:31Z"
+            },
+            {
+              "number": 14795,
+              "title": "[BUG] Reasoning-only responses are silently treated as completed turns (empty reply)",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14795",
+              "updatedAt": "2026-12-07T14:27:22Z"
+            },
+            {
+              "number": 14883,
+              "title": "[Bug] Anthropic streamed tool_use input provided only in content_block_start is wiped to {}",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14883",
+              "updatedAt": "2026-12-04T06:31:26Z"
+            },
+            {
+              "number": 14728,
+              "title": "[Bug] openai-completions: empty tool-call id/name bricks session load (writer/loader asymmetry; fix in #10732 still unmerged)",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14728",
+              "updatedAt": "2026-12-02T04:45:05Z"
+            },
+            {
+              "number": 11919,
+              "title": "Treat empty optional delegation selections as omission in the executor tool",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/11919",
+              "updatedAt": "2026-11-02T23:59:36Z"
+            },
+            {
+              "number": 14816,
+              "title": "[Bug] Responses API native image_generation_call items are ignored and fail with EMPTY_RESPONSE",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14816",
+              "updatedAt": "2026-12-03T12:32:35Z"
+            },
+            {
+              "number": 13774,
+              "title": "Add a bounded grep candidate projection for composite tools",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/13774",
+              "updatedAt": "2026-11-19T08:47:17Z"
+            },
+            {
+              "number": 14972,
+              "title": "Assistant final message leaks raw DSML tool-call closing tags instead of text (deepseek-flash)",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14972",
+              "updatedAt": "2026-12-05T13:24:48Z"
+            },
+            {
+              "number": 14554,
+              "title": "A reply that ends after thinking only is recorded as a completed turn with no text and no error",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14554",
+              "updatedAt": "2026-12-03T15:28:45Z"
+            },
+            {
+              "number": 14509,
+              "title": "[Bug] One manual stop can permanently brick a Session: a thinking-only interrupted assistant turn serializes to an empty-content message and the provider rejects every later request",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14509",
+              "updatedAt": "2026-11-28T19:55:57Z"
+            },
+            {
+              "number": 14820,
+              "title": "[Bug] Parallel Gemini 2.x tool calls with an image result split functionResponse parts across separate user turns",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14820",
+              "updatedAt": "2026-12-04T02:33:44Z"
+            },
+            {
+              "number": 13426,
+              "title": "Parallel dsh sessions on one Git workspace: writer coordination and external subagent visibility",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/13426",
+              "updatedAt": "2026-11-27T03:03:16Z"
+            },
+            {
+              "number": 14925,
+              "title": "[Bug] 工具调用参数重复输出近 15 分钟后断流 / Tool-call argument stream loops for nearly 15 minutes",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14925",
+              "updatedAt": "2026-12-04T22:29:02Z"
+            },
+            {
+              "number": 12639,
+              "title": "[Idea] Start concurrency-safe tool calls while the response is still streaming",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/12639",
+              "updatedAt": "2026-11-08T08:43:14Z"
+            },
+            {
+              "number": 14122,
+              "title": "[Feature] mcp-client: 支持只读 MCP 工具并行调用（读取 ToolAnnotations.readOnlyHint，per-server opt-in）",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14122",
+              "updatedAt": "2026-11-23T03:16:18Z"
+            },
+            {
+              "number": 14192,
+              "title": "Proposal: deterministic pre-model tool dispatch in DSH core",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14192",
+              "updatedAt": "2026-11-23T18:10:10Z"
+            },
+            {
+              "number": 10832,
+              "title": "一次调用该装几个动作：行为纪律 A/B 实测（PTC step −39.5%）与 pwsh 缺 isConcurrencySafe 的连锁效应 — Measured: how many actions per call, and why native mode stops paying",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/10832",
+              "updatedAt": "2026-11-05T00:12:05Z"
+            },
+            {
+              "number": 11793,
+              "title": "[Bug + tested fix] dsh-superagent-prototype: nested subagents past depth 8 keep their tools",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/11793",
+              "updatedAt": "2026-11-01T19:02:28Z"
+            },
+            {
+              "number": 12737,
+              "title": "agent-teams: spawn_teammate cannot select a model/provider",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/12737",
+              "updatedAt": "2026-11-10T15:03:42Z"
+            },
+            {
+              "number": 14827,
+              "title": "[Todo] 回合结束后 Todo 面板一直转圈：把残留的 in_progress 在空闲会话里显示为「未完成」",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14827",
+              "updatedAt": "2026-12-04T08:05:17Z"
+            },
+            {
+              "number": 14741,
+              "title": "`dsh-mcp-client`: support deferred / background mount so optional MCP servers do not extend the blocking `initialize`",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14741",
+              "updatedAt": "2026-12-02T08:49:27Z"
+            },
+            {
+              "number": 11189,
+              "title": "[Withdrawn] Duplicate of #11190 — type:'json' tool params are not parsed to JSON values (see maintained thread)",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/11189",
+              "updatedAt": "2026-10-27T09:28:11Z"
+            },
+            {
+              "number": 14663,
+              "title": "Feature request: Non-interactive session management and bulk transcript export via CLI",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14663",
+              "updatedAt": "2026-12-01T07:58:53Z"
+            },
+            {
+              "number": 13775,
+              "title": "Measure and reduce repeated scans for sparse reads in one file",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/13775",
+              "updatedAt": "2026-11-28T14:53:53Z"
+            },
+            {
+              "number": 13024,
+              "title": "Desktop host exits with an uncatchable undici assertion when a fetch is aborted (Node 24.21 / Electron 44.7)",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/13024",
+              "updatedAt": "2026-11-12T03:08:46Z"
+            },
+            {
+              "number": 10115,
+              "title": "Feature request — signal truncated output from workflow / subagent returns",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/10115",
+              "updatedAt": "2026-10-18T08:55:14Z"
+            },
+            {
+              "number": 14936,
+              "title": "SDK JSON-RPC: add session/cancel for per-session mid-turn cancellation",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14936",
+              "updatedAt": "2026-12-05T02:13:06Z"
+            },
+            {
+              "number": 14834,
+              "title": "[Bug] PTC resume/fork drops Office tool registration; office_* calls fail with a bare tool-not-found instead of a reload hint",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14834",
+              "updatedAt": "2026-12-03T17:05:14Z"
+            },
+            {
+              "number": 12829,
+              "title": "session/writer-held: leaked session write handle blocks resume after a turn ends (zombie session)",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/12829",
+              "updatedAt": "2026-11-10T09:05:24Z"
+            },
+            {
+              "number": 14863,
+              "title": "[Bug] Historical calls to removed MCP tools are still replayed as native tool_use blocks after restart",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14863",
+              "updatedAt": "2026-12-04T03:36:18Z"
+            },
+            {
+              "number": 14835,
+              "title": "A restart cuts off every running turn and nothing continues them",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14835",
+              "updatedAt": "2026-12-03T17:18:01Z"
+            },
+            {
+              "number": 14969,
+              "title": "Session dies when its workspace directory moves (WORKING_DIRECTORY_UNAVAILABLE)",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14969",
+              "updatedAt": "2026-12-07T16:32:26Z"
+            },
+            {
+              "number": 13751,
+              "title": "Docs proposal: fork / resume / replay semantics of the append-only session log",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/13751",
+              "updatedAt": "2026-11-19T04:47:10Z"
+            },
+            {
+              "number": 13947,
+              "title": "[Feature] Session continuity: a reliable resumed-vs-new signal and a pre-compaction handoff",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/13947",
+              "updatedAt": "2026-11-26T07:00:07Z"
+            },
+            {
+              "number": 12566,
+              "title": "ACP server: compose a configured agent preset for new and resumed sessions",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/12566",
+              "updatedAt": "2026-11-30T22:06:04Z"
+            },
+            {
+              "number": 13598,
+              "title": "dsh-session-persistence-jsonl: write open and historical-format migration hold every Session event in memory; large Sessions need several GB",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/13598",
+              "updatedAt": "2026-11-17T11:49:43Z"
+            },
+            {
+              "number": 14502,
+              "title": "ACP: advertise user-invocable skills as `$name` commands (T3 Code / acpRegistry)",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14502",
+              "updatedAt": "2026-11-28T15:16:09Z"
+            },
+            {
+              "number": 15089,
+              "title": "`[bug] Subagent model selection never activates: sessions created with a constructor seed skip the policy recording`",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/15089",
+              "updatedAt": "2026-12-07T15:28:42Z"
+            },
+            {
+              "number": 13766,
+              "title": "[Feature request] session/cancel in the SDK protocol (aborting an in-flight turn)",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/13766",
+              "updatedAt": "2026-11-19T08:15:36Z"
+            },
+            {
+              "number": 13165,
+              "title": "GUI \"New Session\" silently resumes an old blank draft, making \"settings apply to new Sessions\" unreachable",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/13165",
+              "updatedAt": "2026-11-16T10:05:28Z"
+            },
+            {
+              "number": 13293,
+              "title": "Subagent model-selection preference only applies to new sessions; resume can never adopt changes",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/13293",
+              "updatedAt": "2026-11-14T10:04:01Z"
+            },
+            {
+              "number": 14817,
+              "title": "Subagent activation: legacy request-wrapped spec crashes with TypeError; persona/toolFilter not persisted",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/14817",
+              "updatedAt": "2026-12-03T12:42:01Z"
+            },
+            {
+              "number": 13639,
+              "title": "Feature request: bound session memory on small-RAM cloud hosts (full-history restore + repeated structuredClone makes one long session cost hundreds of MB)",
+              "url": "https://github.com/deepseek-ai/deepseek-harness/discussions/13639",
+              "updatedAt": "2026-11-23T03:16:19Z"
+            }
+          ]
+        },
+        "unreadable_reason": null
+      },
+      {
+        "id": "S-SELF",
+        "ok": true,
+        "counts": {
+          "open_total": 1,
+          "user_issues": 0,
+          "user_prs": 0,
+          "bot_prs": 1
+        },
+        "detail": {
+          "user_issues": []
+        },
+        "unreadable_reason": null
+      },
+      {
+        "id": "S-NPM",
+        "ok": true,
+        "counts": {
+          "packages": 2,
+          "downloads_last_month": {
+            "dsh-remedy": 7111,
+            "dsh-remedy-core": 6602
+          },
+          "latest": {
+            "dsh-remedy": "0.4.20",
+            "dsh-remedy-core": "0.4.20"
+          }
+        },
+        "detail": {
+          "dsh-remedy": {
+            "latest": "0.4.20",
+            "downloads": {
+              "downloads": 7111,
+              "start": "2026-11-07",
+              "end": "2026-12-06",
+              "package": "dsh-remedy"
+            }
+          },
+          "dsh-remedy-core": {
+            "latest": "0.4.20",
+            "downloads": {
+              "downloads": 6602,
+              "start": "2026-11-07",
+              "end": "2026-12-06",
+              "package": "dsh-remedy-core"
+            }
+          }
+        },
+        "unreadable_reason": null
+      },
+      {
+        "id": "S-REDDIT",
+        "ok": false,
+        "counts": null,
+        "detail": {},
+        "unreadable_reason": "https://www.reddit.com/r/DeepSeek/search.json?q=harness&restrict_sr=1&sort=new&limit=5: ECONNRESET; https://api.reddit.com/r/DeepSeek/search.json?q=harness&restrict_sr=1&limit=5: ECONNRESET"
+      },
+      {
+        "id": "S-CENSUS",
+        "ok": false,
+        "counts": null,
+        "detail": {},
+        "unreadable_reason": "no --sessions directory was given"
+      }
+    ],
+    "answered": 3,
+    "unreadable": [
+      "S-REDDIT",
+      "S-CENSUS"
+    ],
+    "complete": false,
+    "note": "2 source(s) could not be read: S-REDDIT, S-CENSUS; their counts are null, not zero"
+  },
+  "notes": [
+    "S-DSH: 62 candidate(s) not yet in leads.md",
+    "S-REDDIT: unreadable from this machine; a summary-level read has to come from search or a human"
+  ]
+}

@@ -10,7 +10,7 @@
   --npm --sessions ~/.dsh/sessions` → `data/results/intake-2026-11-21T16-15-00.000Z.json`; four
   sources answered, 62 candidates not in the ledger. Triage and full reads are in
   `intake-r85-triage.md`.
-- **Web half**: the local zero-account search MCP (`C:\Users\rongj\.claude\search-mcp`, Bing / Baidu /
+- **Web half**: the local zero-account search MCP (`<home>\.claude\search-mcp`, Bing / Baidu /
   Bing News / Hacker News) ran 14 queries in two batches — English and Chinese terms for crashes,
   complaints, plugin conflicts, `STREAM_CLOSED`, session resume, tool-call errors and `0.2.2-rc.5`.
   Raw output in `.tmp/r85-search.json` and `.tmp/r85-search2.json`. All queries answered;

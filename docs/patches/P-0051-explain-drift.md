@@ -93,8 +93,8 @@ payment is comments whose long form is here and in P-0025 / P-0042 / P-0050.
 ## Reproduction
 
 ```bash
-node --test tests/e2e/explain-drift.test.ts        # 6 cases, four of them negative controls
-node scripts/record_explain_drift.mjs --stamp <ISO> # refuses to write unless the two commands agree
+node --test tests/e2e/explain-drift.test.ts                 # 6 cases, four of them negative controls
+node scripts/record.mjs --kind explain-drift --stamp <ISO>  # refuses to write unless the two commands agree
 node packages/plugin/dist/cli.js explain --sessions ~/.dsh/sessions
 # DROPPED — 9 tool(s) … ; exit 1
 node packages/plugin/dist/cli.js scan ~/.dsh/sessions   # dropped_tools=9, the same number

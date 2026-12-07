@@ -1,7 +1,7 @@
 {
   "name": "dsh-remedy-workspace",
   "private": true,
-  "version": "0.4.20",
+  "version": "0.5.0",
   "type": "module",
   "packageManager": "pnpm@12.15.0",
   "license": "MIT",
@@ -22,7 +22,7 @@
   "devDependencies": {
     "dsh-remedy-core": "workspace:*",
     "dsh-remedy": "workspace:*",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
   }
 }

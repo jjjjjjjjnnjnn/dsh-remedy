@@ -90,7 +90,7 @@ could not see.
 ```powershell
 pnpm run build
 node packages/plugin/dist/cli.js scan "<home>/.dsh/sessions" --json
-node scripts/redact_artifacts.mjs
+node scripts/probe.mjs --kind redact-artifacts
 node --test --test-reporter=spec tests/e2e/cli.test.ts tests/unit/session-scan.test.ts tests/unit/redact.test.ts
 ```
 

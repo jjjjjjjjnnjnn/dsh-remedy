@@ -6,90 +6,132 @@
 
 import type { RedactionSummary } from './types.js'
 
-interface Rule {
-  readonly kind: string
-  readonly pattern: RegExp
-  readonly replacement: string
-}
+const RE_API_KEY = /\bsk-[A-Za-z0-9_-]{16,}\b/g
+const RE_BEARER = /\b(Bearer\s+)[A-Za-z0-9._~+/=-]{12,}/gi
+const RE_ASSIGNMENT = /\b(api[_-]?key|access[_-]?token|refresh[_-]?token|token|secret|password)\b(\s*[:=]\s*["']?)[^\s"',}]{8,}/gi
+const RE_EMAIL = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g
+const RE_WINDOWS_HOME = /\b[A-Za-z]:(?:\\{1,2}|\/)(?:Users|users)(?:\\{1,2}|\/)[^\\/\s"']+/gi
+const RE_POSIX_HOME = /(^|[\s"'(=,:;\/])\/(?:home|Users)\/[^\/\s"']+/g
+const RE_ENCODED_HOME = /--(?:[A-Za-z]-)?(?:Users|home)-[A-Za-z0-9._]+(?:~[0-9A-Fa-f]{4})*(?=-)/g
 
-const RULES: readonly Rule[] = [
-  { kind: 'api-key', pattern: /\bsk-[A-Za-z0-9_-]{16,}\b/g, replacement: 'sk-***' },
-  { kind: 'bearer', pattern: /\b(Bearer\s+)[A-Za-z0-9._~+/=-]{12,}/gi, replacement: '$1***' },
-  {
-    kind: 'assignment',
-    pattern: /\b(api[_-]?key|access[_-]?token|refresh[_-]?token|token|secret|password)\b(\s*[:=]\s*["']?)[^\s"',}]{8,}/gi,
-    replacement: '$1$2***',
-  },
-  { kind: 'email', pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, replacement: '***@***' },
-  {
-    // Drive-letter shape, raw or JSON-escaped or slashed (`C:/Users/x`), which is
-    // what a Windows session writes; the account name is the sensitive part.
-    kind: 'windows-home',
-    pattern: /\b[A-Za-z]:(?:\\{1,2}|\/)(?:Users|users)(?:\\{1,2}|\/)[^\\/\s"']+/gi,
-    replacement: '<home>',
-  },
-  {
-    // P-0038: `/home/<name>` (Linux) and `/Users/<name>` (macOS), the same code on other hosts.
-    kind: 'posix-home',
-    pattern: /(^|[\s"'(=,:;\/])\/(?:home|Users)\/[^\/\s"']+/g,
-    replacement: '$1<home>',
-  },
-  {
-    // P-0038: DSH renames the session directory after the workspace path
-    // (`projectKey` in app.asar: 0.2.2-rc.3), so the same project encodes as
-    // `--home-x--`, `--Users-x--` or `--C-Users-x--`. No separator survives to
-    // match a path rule, so the account name leaked on two of the three.
-    kind: 'encoded-home',
-    pattern: /--(?:[A-Za-z]-)?(?:Users|home)-[A-Za-z0-9._]+(?:~[0-9A-Fa-f]{4})*(?=-)/g,
-    replacement: '--<home-encoded>',
-  },
-]
+// Necessary trigger guard: if none of these substrings/tokens appear, none of the 7 rules can match.
+const RE_QUICK_ANY = /@|sk-|--|\/(?:home|Users)\/|[:=]|bearer\s/i
+const RE_BEARER_HINT = /bearer\s/i
+const RE_USERS_HINT = /users/i
+
+// Pre-sorted alphabetical order matching `[...kinds].sort()`.
+const KIND_ORDER = ['api-key', 'assignment', 'bearer', 'email', 'encoded-home', 'posix-home', 'windows-home'] as const
+
+function kindsFromMask(mask: number): string[] {
+  if (mask === 0) return []
+  const out: string[] = []
+  for (let bit = 0; bit < KIND_ORDER.length; bit += 1) {
+    if ((mask & (1 << bit)) !== 0) out.push(KIND_ORDER[bit]!)
+  }
+  return out
+}
 
 export interface RedactResult {
   readonly text: string
   readonly summary: RedactionSummary
 }
 
-/** Redact one string and report what was removed. */
-export function redact(text: string): RedactResult {
+function redactCore(text: string): { text: string; replacements: number; mask: number } {
+  if (text.length < 6 || !RE_QUICK_ANY.test(text)) {
+    return { text, replacements: 0, mask: 0 }
+  }
+
   let output = text
   let replacements = 0
-  const kinds = new Set<string>()
-  for (const rule of RULES) {
-    output = output.replace(rule.pattern, (...args) => {
+  let mask = 0
+
+  if (output.includes('sk-')) {
+    output = output.replace(RE_API_KEY, () => {
       replacements += 1
-      kinds.add(rule.kind)
-      const groups = args.slice(1, -2) as string[]
-      let expanded = rule.replacement
-      for (const [index, group] of groups.entries()) {
-        expanded = expanded.replaceAll(`$${index + 1}`, group ?? '')
-      }
-      return expanded
+      mask |= 1
+      return 'sk-***'
     })
   }
-  return { text: output, summary: { replacements, kinds: [...kinds].sort() } }
+  if (RE_BEARER_HINT.test(output)) {
+    output = output.replace(RE_BEARER, (_m, p1: string) => {
+      replacements += 1
+      mask |= 4
+      return `${p1}***`
+    })
+  }
+  const hasColon = output.includes(':')
+  const hasAssign = hasColon || output.includes('=')
+  if (hasAssign) {
+    output = output.replace(RE_ASSIGNMENT, (_m, p1: string, p2: string) => {
+      replacements += 1
+      mask |= 2
+      return `${p1}${p2}***`
+    })
+  }
+  if (output.includes('@')) {
+    output = output.replace(RE_EMAIL, () => {
+      replacements += 1
+      mask |= 8
+      return '***@***'
+    })
+  }
+  if (hasColon && RE_USERS_HINT.test(output)) {
+    output = output.replace(RE_WINDOWS_HOME, () => {
+      replacements += 1
+      mask |= 64
+      return '<home>'
+    })
+  }
+  if (output.includes('/home/') || output.includes('/Users/')) {
+    output = output.replace(RE_POSIX_HOME, (_m, p1: string) => {
+      replacements += 1
+      mask |= 32
+      return `${p1}<home>`
+    })
+  }
+  if (output.includes('--')) {
+    output = output.replace(RE_ENCODED_HOME, () => {
+      replacements += 1
+      mask |= 16
+      return '--<home-encoded>'
+    })
+  }
+
+  return { text: output, replacements, mask }
+}
+
+/** Redact one string and report what was removed. */
+export function redact(text: string): RedactResult {
+  const res = redactCore(text)
+  return {
+    text: res.text,
+    summary: { replacements: res.replacements, kinds: kindsFromMask(res.mask) },
+  }
 }
 
 /** Redact every string in a JSON-like value. Keys are left alone. */
 export function redactValue(value: unknown): { value: unknown; summary: RedactionSummary } {
   let replacements = 0
-  const kinds = new Set<string>()
+  let mask = 0
 
   const walk = (input: unknown): unknown => {
     if (typeof input === 'string') {
-      const result = redact(input)
-      replacements += result.summary.replacements
-      for (const kind of result.summary.kinds) kinds.add(kind)
-      return result.text
+      const res = redactCore(input)
+      replacements += res.replacements
+      mask |= res.mask
+      return res.text
     }
     if (Array.isArray(input)) return input.map(walk)
     if (input !== null && typeof input === 'object') {
+      const src = input as Record<string, unknown>
       const out: Record<string, unknown> = {}
-      for (const [key, item] of Object.entries(input as Record<string, unknown>)) out[key] = walk(item)
+      for (const key in src) {
+        if (Object.hasOwn(src, key)) out[key] = walk(src[key])
+      }
       return out
     }
     return input
   }
 
-  return { value: walk(value), summary: { replacements, kinds: [...kinds].sort() } }
+  return { value: walk(value), summary: { replacements, kinds: kindsFromMask(mask) } }
 }

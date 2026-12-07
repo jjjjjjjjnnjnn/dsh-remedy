@@ -71,12 +71,7 @@ function isThenable(value: unknown): value is PromiseLike<unknown> {
   return typeof value === 'object' && value !== null && typeof (value as { then?: unknown }).then === 'function'
 }
 
-/**
- * `llm/stream` is a SYNCHRONOUS Cordis waterfall: the caller iterates the return value
- * immediately. Making this listener `async` wraps the stream in a Promise and the agent
- * loop fails with "stream is not async iterable" — measured on a real headless run. Wrap
- * synchronously; re-enter through `.then` only when `next()` was already asynchronous.
- */
+/** Synchronous Cordis `llm/stream` wrapper; re-enters via `.then` only when `next()` is async. */
 function wrapStream(
   stream: unknown,
   monitor: RemedyMonitor,
@@ -133,11 +128,7 @@ function mount(ctx: RemedyContext, config: RemedyConfig, monitor: RemedyMonitor)
       )
     }
 
-    // P-0011 + P-0013 + P-0045 share one namer and two seams: a stream that fails
-    // after it started reaches `agent/request-error` (where a retry is a legal
-    // decision); a call refused during preparation reaches only `agent/error`
-    // (where naming is all that is possible). One set of `(turn, step, code)` keys
-    // means a failure both seams see is named once.
+    // P-0011 + P-0013 + P-0045 share one namer across both error seams.
     const retryMax = config.retryOnMalformed ?? 0
     const namer = makeNamer((code, key) => monitor.recordDiagnosis(code, key), ctx.logger)
     disposers.push(

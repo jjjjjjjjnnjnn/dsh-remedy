@@ -95,8 +95,8 @@ test('the engine has a cap of its own, with its measurement and its signature', 
   assert.ok(core > 0, 'core must have a cap; a comment saying "its own budget" is not one')
   assert.ok(registry > 0, 'the registry file must have a cap of its own, because it is the data that grows per patch')
   assert.ok(registry < core, 'the registry cap must fit inside the engine cap')
-  assert.match(budgets, /100 190/, 'the measurement that justified the cap must be recorded beside it')
-  assert.match(budgets, /approved_by:/, 'a threshold change needs a signature')
+  assert.match(budgets, /71 342/, 'the measurement that justified the cap must be recorded beside it')
+  assert.match(budgets, /approved_by:\s*R88-optimization/, 'a threshold change needs a signature')
 })
 
 test('the engine cap is measured by the gate, not only declared', () => {

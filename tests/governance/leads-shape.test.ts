@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 const root = new URL('../../', import.meta.url)
@@ -143,11 +143,14 @@ export function aTableOpen(rows: LeadRow[]): LeadRow[] {
 function liveProse(): string {
   const lines: string[] = []
   let batch = false
-  for (const line of read('docs/HANDOFF.md').split(/\r?\n/)) {
-    if (line.startsWith('## ')) batch = line.startsWith('## 当前批次')
-    if (!batch) lines.push(line)
+  if (existsSync(new URL('docs/HANDOFF.md', root))) {
+    for (const line of read('docs/HANDOFF.md').split(/\r?\n/)) {
+      if (line.startsWith('## ')) batch = line.startsWith('## 当前批次')
+      if (!batch) lines.push(line)
+    }
   }
-  return `${lines.join('\n')}\n${read('docs/research/README.md')}`
+  const research = existsSync(new URL('docs/research/README.md', root)) ? read('docs/research/README.md') : ''
+  return `${lines.join('\n')}\n${research}`
 }
 
 test('the A table is only called empty when it is empty', () => {

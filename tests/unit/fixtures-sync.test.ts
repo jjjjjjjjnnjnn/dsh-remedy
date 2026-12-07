@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, relative } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
@@ -46,10 +48,10 @@ test('the packed fixtures are in sync with the canonical ones', () => {
 
 test('a drifted copy is reported, not repaired (negative control)', () => {
   // The guard above is only worth something if `--check` can fail. This builds a
-  // copy under `.tmp` (the three path flags exist for this), changes one byte, and
+  // copy in os.tmpdir() (the three path flags exist for this), changes one byte, and
   // requires exit 1 with the file named. The real generated copy is never touched.
-  const dir = `.tmp/fixture-drift-${String(process.pid)}`
-  const scratch = new URL(`${dir}/`, root)
+  const scratchDir = mkdtempSync(join(tmpdir(), 'fixture-drift-'))
+  const dir = relative(repo, scratchDir).replaceAll('\\', '/')
   const args = [
     '--source',
     'data/fixtures/toolcall-fusion',
@@ -58,17 +60,19 @@ test('a drifted copy is reported, not repaired (negative control)', () => {
     '--checksums',
     `${dir}/fixtures/checksums.json`,
   ]
-  rmSync(scratch, { recursive: true, force: true })
-  const seeded = sync(args)
-  assert.equal(seeded.status, 0, seeded.stderr)
+  try {
+    const seeded = sync(args)
+    assert.equal(seeded.status, 0, seeded.stderr)
 
-  const victim = new URL(`${dir}/fixtures/toolcall-fusion/valid-two-calls.json`, root)
-  writeFileSync(victim, Buffer.concat([readFileSync(victim), Buffer.from(' ')]))
+    const victim = join(scratchDir, 'fixtures', 'toolcall-fusion', 'valid-two-calls.json')
+    writeFileSync(victim, Buffer.concat([readFileSync(victim), Buffer.from(' ')]))
 
-  const run = sync(['--check', ...args])
-  assert.equal(run.status, 1, `--check stayed green on a drifted copy:\n${run.stdout}`)
-  assert.match(String(run.stderr), /bytes drifted: valid-two-calls\.json/)
-  rmSync(scratch, { recursive: true, force: true })
+    const run = sync(['--check', ...args])
+    assert.equal(run.status, 1, `--check stayed green on a drifted copy:\n${run.stdout}`)
+    assert.match(String(run.stderr), /bytes drifted: valid-two-calls\.json/)
+  } finally {
+    rmSync(scratchDir, { recursive: true, force: true })
+  }
 })
 
 test('the fixture checksums match the canonical bytes', () => {

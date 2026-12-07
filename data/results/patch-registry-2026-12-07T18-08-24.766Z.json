@@ -1,0 +1,1249 @@
+{
+  "schema_version": 1,
+  "produced_by": "scripts/record_patch_registry.mjs",
+  "generated_at": "2026-12-07T18:08:24.766Z",
+  "source": {
+    "git_head": "19c36248084028a23f9496a4413beb92374649fa",
+    "git_dirty": true
+  },
+  "patches": [
+    {
+      "id": "P-0001",
+      "title": "Split fused tool-call arguments into separate calls",
+      "symptom": "tool call fails with Unexpected non-whitespace character after JSON on glued calls",
+      "rootCause": "parseToolCallArguments throws MALFORMED_RESPONSE and agent loop re-throws it",
+      "surface": "llm/stream",
+      "status": "verified",
+      "severity": "critical",
+      "evidence": [
+        "data/fixtures/toolcall-fusion/session-9045e2ec-seq-526.json",
+        "data/fixtures/toolcall-fusion/valid-two-calls.json",
+        "data/results/live-2026-11-09T17-00-00.000Z.json",
+        "data/results/live-desktop-2026-11-09T19-10-00.000Z.json",
+        "data/results/live-2026-11-12T06-00-00.000Z.json",
+        "data/results/patch-registry-2026-11-09T16-40-00.000Z.json",
+        "data/results/live-2026-11-12T12-20-00.000Z.json",
+        "data/results/malformed-replay-2026-11-12T11-30-00.000Z.json",
+        "data/results/stress-repair-2026-11-12T12-10-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/json-split.test.ts",
+        "tests/unit/toolcall-repair.test.ts",
+        "tests/unit/repair-stream.test.ts",
+        "tests/unit/plugin-mount.test.ts",
+        "tests/unit/session-log.test.ts",
+        "scripts/gate_registry.mjs",
+        "scripts/record.mjs"
+      ],
+      "limits": [
+        "refuses max-tokens cuts",
+        "does not fix upstream relay",
+        "first call keeps original id"
+      ],
+      "failureClasses": [
+        "MALFORMED_RESPONSE"
+      ],
+      "switchKey": "repair"
+    },
+    {
+      "id": "P-0002",
+      "title": "A rescue must be provable, attributable and atomic",
+      "symptom": "split call could run under empty/wrong name or commit before later block failed",
+      "rootCause": "block-end repairs committed eagerly without stream atomicity or replayState",
+      "surface": "llm/stream",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0002-rescue-integrity.md",
+        "data/fixtures/toolcall-fusion/session-9045e2ec-seq-526.json",
+        "data/results/live-2026-11-10T14-45-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/repair-stream.test.ts",
+        "tests/unit/toolcall-repair.test.ts",
+        "tests/unit/json-split.test.ts",
+        "scripts/gate_registry.mjs"
+      ],
+      "limits": [
+        "synthesized block-start proven on finish only",
+        "conflicting names stay unrepairable"
+      ],
+      "failureClasses": [
+        "MALFORMED_RESPONSE"
+      ],
+      "switchKey": "repair"
+    },
+    {
+      "id": "P-0003",
+      "title": "A refusal must be observable, and a withdrawal must not read as a repair",
+      "symptom": "plain bad JSON read \"repair incomplete\" and withdrawn repairs looked unrepairable",
+      "rootCause": "recordRejected incremented fused and unrepaired for every rejection",
+      "surface": "llm/stream",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0003-refusal-observability.md",
+        "data/results/live-2026-11-10T16-30-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/verdict.test.ts",
+        "tests/unit/repair-stream.test.ts",
+        "tests/governance/ledgers.test.ts",
+        "scripts/gate_registry.mjs"
+      ],
+      "limits": [
+        "verdict states unchanged",
+        "old journal lines keep six-field shape"
+      ],
+      "failureClasses": [
+        "MALFORMED_RESPONSE"
+      ],
+      "switchKey": "repair"
+    },
+    {
+      "id": "P-0005",
+      "title": "A bare value after a member key must be resealed, or refused — never guessed",
+      "symptom": "tool call fails when model writes an unquoted multi-line blob after \"code\":",
+      "rootCause": "bare multi-line blob is one object, refused as single-object by P-0001",
+      "surface": "llm/stream",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0005-bare-value-reseal.md",
+        "data/fixtures/toolcall-fusion/bare-code-value.json",
+        "data/results/malformed-replay-2026-11-12T11-30-00.000Z.json",
+        "data/results/live-repairs-2026-11-18T20-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/reseal.test.ts",
+        "tests/unit/toolcall-repair.test.ts",
+        "tests/unit/repair-stream.test.ts",
+        "tests/unit/verdict.test.ts",
+        "scripts/gate_registry.mjs"
+      ],
+      "limits": [
+        "reseals only on unique proven candidate",
+        "refuses truncated calls",
+        "keeps original call id"
+      ],
+      "failureClasses": [
+        "MALFORMED_RESPONSE"
+      ],
+      "switchKey": "repair"
+    },
+    {
+      "id": "P-0011",
+      "title": "A second seam with no test is a seam nobody has ever run",
+      "symptom": "agent/request-error overrode next(), leaked Map, and retried non-retryable codes",
+      "rootCause": "assumed waterfall contract differed from cordis retry/next() semantics",
+      "surface": "agent/request-error",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0011-request-error-contract.md",
+        "data/results/live-request-error-2026-11-16T15-10-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/request-error.test.ts",
+        "packages/plugin/src/failure-listener.ts"
+      ],
+      "limits": [
+        "only MALFORMED_RESPONSE retried",
+        "retry budget defaults to 0",
+        "256-entry LRU bound"
+      ],
+      "failureClasses": [
+        "MALFORMED_RESPONSE"
+      ],
+      "switchKey": "retryOnMalformed"
+    },
+    {
+      "id": "P-0012",
+      "title": "One byte cap for two load paths is a cap that taxes the wrong half",
+      "symptom": "One byte cap for two load paths is a cap that taxes the wrong half",
+      "rootCause": "mechanism: docs/patches/P-0012-budget-by-load-path.md",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "scripts/lib/budgets.mjs",
+        "docs/patches/P-0012-budget-by-load-path.md",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "scripts/gate_size.mjs",
+        "tests/governance/budget-split.test.ts"
+      ],
+      "limits": [
+        "limits: docs/patches/P-0012-budget-by-load-path.md"
+      ]
+    },
+    {
+      "id": "P-0013",
+      "title": "The failure class this host hits most after fusion was named by nobody",
+      "symptom": "UNSUPPORTED_REASONING_EFFORT, INVALID_REQUEST, MISSING_CREDENTIAL, EMPTY_RESPONSE died silently",
+      "rootCause": "preparation refusals reach agent/error before any stream exists",
+      "surface": "agent/error",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "packages/plugin/src/failure-listener.ts",
+        "docs/patches/P-0013-named-refusals.md",
+        "data/results/live-request-error-2026-11-16T15-10-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/preflight.test.ts",
+        "tests/unit/request-error.test.ts",
+        "tests/unit/agent-error-naming.test.ts",
+        "packages/core/src/preflight.ts"
+      ],
+      "limits": [
+        "naming never repairs or retries",
+        "preflight is pure",
+        "never silently downgrades"
+      ],
+      "failureClasses": [
+        "UNSUPPORTED_REASONING_EFFORT",
+        "INVALID_REQUEST",
+        "MISSING_CREDENTIAL",
+        "EMPTY_RESPONSE"
+      ],
+      "switchKey": "repair"
+    },
+    {
+      "id": "P-0004",
+      "title": "A scan must read the log it is pointed at, and a redaction must see every path shape",
+      "symptom": "scan read zstd as UTF-8 and redact matched only single-backslash Windows paths",
+      "rootCause": "cmdScan skipped decompressSessionLog; redact missed escaped/slashed/POSIX shapes",
+      "surface": "cli",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0004-scan-fidelity.md",
+        "data/results/live-census-2026-11-18T22-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/e2e/cli.test.ts",
+        "tests/unit/session-scan.test.ts",
+        "tests/unit/redact.test.ts",
+        "scripts/gate_ssot.mjs",
+        "scripts/probe.mjs"
+      ],
+      "limits": [
+        "filtered scan reports before_since",
+        "undecompressable file exits 3",
+        "no cross-journal dedup"
+      ]
+    },
+    {
+      "id": "P-0006",
+      "title": "A scan that counts only the repairable turns is not a fault map",
+      "symptom": "scan hid max-tokens and UNSUPPORTED_REASONING_EFFORT turn endings",
+      "rootCause": "session-scan returned early on non-error or non-MALFORMED_RESPONSE turns",
+      "surface": "cli",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0006-turn-census.md",
+        "data/results/live-census-2026-11-18T22-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/session-scan.test.ts",
+        "tests/e2e/cli.test.ts",
+        "scripts/gate_registry.mjs"
+      ],
+      "limits": [
+        "reported only; exit code turns on fusion findings",
+        "unknown reason.kind uncounted"
+      ]
+    },
+    {
+      "id": "P-0007",
+      "title": "A copy channel that reports \"exited null\" cannot be repaired",
+      "symptom": "long outward copy requests exceeded Windows 32767-char argv limit",
+      "rootCause": "spawnSync argv exceeded OS limit; transport selects argv vs stdin by length",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0007-copy-channel-transport.md",
+        "docs/copy/manifest.json",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/property/governance-bugs.test.ts",
+        "scripts/gate_copy.mjs",
+        "scripts/lib/copy-policy.mjs"
+      ],
+      "limits": [
+        "no retry across transports",
+        "diagnoses failure without shortening fact pack"
+      ]
+    },
+    {
+      "id": "P-0008",
+      "title": "A byte budget that no script checks is a suggestion",
+      "symptom": "byte budget crossings went unnoticed until manual post-build checks",
+      "rootCause": "caps existed only in prose docs rather than an automated gate script",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0008-byte-budget-gate.md",
+        "audit/gate_ledger.json",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "scripts/gate_size.mjs",
+        "tests/governance/ledgers.test.ts",
+        "scripts/gate.mjs"
+      ],
+      "limits": [
+        "measures emitted .js only",
+        "refuses crossings without splitting files"
+      ]
+    },
+    {
+      "id": "P-0010",
+      "title": "The npm page documented a CLI that had not existed since 0.3.3",
+      "symptom": "packages/plugin/README.md and CLI USAGE disagreed on scan flags",
+      "rootCause": "no test compared CLI USAGE against packages/plugin/README.md",
+      "surface": "cli",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0010-cli-usage-truth.md",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/cli-usage.test.ts",
+        "packages/plugin/README.md",
+        "packages/plugin/src/cli-args.ts"
+      ],
+      "limits": [
+        "checks command usage parity only"
+      ]
+    },
+    {
+      "id": "P-0009",
+      "title": "A windowed scan called the one dated line every session starts with unreadable",
+      "symptom": "scan --since counted every session header line as unreadable",
+      "rootCause": "session-scan checked numeric time and missed session header createdAt",
+      "surface": "cli",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0009-session-header-window.md",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/session-scan.test.ts",
+        "tests/e2e/cli.test.ts",
+        "packages/plugin/src/session-scan.ts"
+      ],
+      "limits": [
+        "only session headers date by createdAt",
+        "in-window header adds no attempts/turns"
+      ]
+    },
+    {
+      "id": "P-0014",
+      "title": "The project describing itself is the part nothing checked",
+      "symptom": "The project describing itself is the part nothing checked",
+      "rootCause": "mechanism: docs/patches/P-0014-description-truth.md",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0014-description-truth.md",
+        "docs/copy/facts/public-repo-facts.md",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/governance/facts-truth.test.ts",
+        "tests/governance/handoff-truth.test.ts",
+        "tests/unit/cli-usage.test.ts",
+        "scripts/copy_record.mjs"
+      ],
+      "limits": [
+        "limits: docs/patches/P-0014-description-truth.md"
+      ]
+    },
+    {
+      "id": "P-0015",
+      "title": "The seam nobody mounted because nobody measured what refusing looks like",
+      "symptom": "The seam nobody mounted because nobody measured what refusing looks like",
+      "rootCause": "mechanism: docs/patches/P-0015-pre-step-rejection.md",
+      "surface": "profile",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0015-pre-step-rejection.md",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "data/results/prestep-probe-2026-11-13T07-45-00.000Z.json",
+        "scripts/record.mjs",
+        "scripts/gate_ssot.mjs"
+      ],
+      "limits": [
+        "limits: docs/patches/P-0015-pre-step-rejection.md"
+      ]
+    },
+    {
+      "id": "P-0016",
+      "title": "The command that answers \"what covers this\" kept its own copy of the answer",
+      "symptom": "explain read local COVERAGE/SWITCHES tables instead of registry PATCHES",
+      "rootCause": "explain predated failureClasses/switchKey fields on PatchRecord",
+      "surface": "cli",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "packages/core/src/types.ts",
+        "packages/plugin/src/explain-command.ts",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/governance/coverage-single-source.test.ts",
+        "tests/e2e/explain.test.ts",
+        "packages/core/src/registry.ts"
+      ],
+      "limits": [
+        "switch keys are a closed vocabulary (repair, retryOnMalformed)"
+      ]
+    },
+    {
+      "id": "P-0017",
+      "title": "The two pages npm renders had no mechanism at all",
+      "symptom": "The two pages npm renders had no mechanism at all",
+      "rootCause": "mechanism: docs/patches/P-0017-package-readme-prose.md",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "packages/plugin/README.md",
+        "packages/core/README.md",
+        "docs/patches/P-0017-package-readme-prose.md",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/governance/package-readme-prose.test.ts",
+        "tests/unit/cli-usage.test.ts"
+      ],
+      "limits": [
+        "limits: docs/patches/P-0017-package-readme-prose.md"
+      ]
+    },
+    {
+      "id": "P-0018",
+      "title": "A Windows exit code printed as a bare number sent an operator hunting the wrong cause",
+      "symptom": "publish wrapper printed raw Windows NTSTATUS 3221226505 with HTTP advice",
+      "rootCause": "npmFailureAdvice handled only HTTP errors and ignored Windows exception codes",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0018-windows-exit-code.md",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/publish.test.ts",
+        "scripts/publish_packages.mjs"
+      ],
+      "limits": [
+        "names 0xC0000409 and 0xC0000005 only",
+        "does not auto-retry publish"
+      ]
+    },
+    {
+      "id": "P-0019",
+      "title": "The page strangers read first described a project that had stopped existing",
+      "symptom": "README pages described stale patch counts and unmeasured seams",
+      "rootCause": "gate_copy checked digits against fact pack, not structural accuracy",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0019-outward-pages.md",
+        "README.md",
+        "README.zh-CN.md",
+        "packages/plugin/README.md",
+        "packages/core/README.md",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/cli-usage.test.ts",
+        "tests/governance/package-readme-prose.test.ts",
+        "tests/governance/facts-truth.test.ts",
+        "scripts/gate_copy.mjs"
+      ],
+      "limits": [
+        "pages only, not a runtime seam"
+      ]
+    },
+    {
+      "id": "P-0020",
+      "title": "A listing that pins git bytes while advertising a registry version installs neither",
+      "symptom": "market-index.json mixed a released version with an unreleased git commit SHA",
+      "rootCause": "guard checked hex shape only, not release vs git-source consistency",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0020-market-source-truth.md",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/governance/distribution-entry.test.ts",
+        "docs/market-index.json"
+      ],
+      "limits": [
+        "requires explicit unreleased marker for git pins",
+        "governs local index only"
+      ]
+    },
+    {
+      "id": "P-0021",
+      "title": "The published package advertised a subpath that never had a module",
+      "symptom": "package.json exported ./retry-listener pointing to a missing module",
+      "rootCause": "test validated export string pattern without checking file existence",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0021-dead-export.md",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/package-files.test.ts",
+        "packages/plugin/package.json"
+      ],
+      "limits": [
+        "checks source tree rather than packed tarball"
+      ]
+    },
+    {
+      "id": "P-0022",
+      "title": "The drift test repaired the drift before it looked for it",
+      "symptom": "fixtures-sync.test.ts ran write mode before asserting sync",
+      "rootCause": "test setup overwrote fixture drift before the check ran",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0022-fixture-check-read-only.md",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/fixtures-sync.test.ts",
+        "scripts/sync_fixtures.mjs"
+      ],
+      "limits": [
+        "prepack still runs write mode; negative control corrupts one fixture"
+      ]
+    },
+    {
+      "id": "P-0023",
+      "title": "The workflow first step was a sentence nobody read",
+      "symptom": "The workflow first step was a sentence nobody read",
+      "rootCause": "mechanism: docs/patches/P-0023-patch-doc-mechanism.md",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0023-patch-doc-mechanism.md",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "scripts/gate_registry.mjs",
+        "docs/patches/P-0016-coverage-single-source.md"
+      ],
+      "limits": [
+        "limits: docs/patches/P-0023-patch-doc-mechanism.md"
+      ]
+    },
+    {
+      "id": "P-0024",
+      "title": "The two pages npm renders were outside the copy channel",
+      "symptom": "package READMEs were absent from docs/copy/manifest.json",
+      "rootCause": "copy channel originally tracked root outward files only",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0024-package-readme-copy-channel.md",
+        "packages/plugin/README.md",
+        "packages/core/README.md",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "scripts/gate_copy.mjs",
+        "tests/governance/package-readme-prose.test.ts",
+        "tests/unit/cli-usage.test.ts"
+      ],
+      "limits": [
+        "copy gate checks numbers, bytes, and provenance"
+      ]
+    },
+    {
+      "id": "P-0025",
+      "title": "An unread profile was reported as a finding",
+      "symptom": "An unread profile was reported as a finding",
+      "rootCause": "mechanism: docs/patches/P-0025-explain-unknown-profile.md",
+      "surface": "cli",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "packages/plugin/README.md",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/e2e/explain.test.ts",
+        "packages/plugin/src/explain-command.ts",
+        "tests/governance/coverage-single-source.test.ts"
+      ],
+      "limits": [
+        "limits: docs/patches/P-0025-explain-unknown-profile.md"
+      ]
+    },
+    {
+      "id": "P-0026",
+      "title": "The release procedure had two homes, and the older one was retired",
+      "symptom": "HANDOFF.md described retired pnpm-filter steps conflicting with PUBLISH.md",
+      "rootCause": "handoff-truth did not guard release procedure section after evidence index",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/HANDOFF.md",
+        "docs/PUBLISH.md",
+        "scripts/publish_packages.mjs",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/governance/release-procedure.test.ts",
+        "tests/governance/handoff-truth.test.ts"
+      ],
+      "limits": [
+        "forbids retired commands by pattern"
+      ]
+    },
+    {
+      "id": "P-0027",
+      "title": "A fragment dispatched under a name nobody proved",
+      "symptom": "surplus split fragment ran under first tool name and failed with INVALID_ARGS",
+      "rootCause": "stream assigned one tool name per index and reused it blindly across splits",
+      "surface": "llm/stream",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "data/results/adaptation-0.4.2-on-0.2.2-rc.3-2026-11-13T19-55-00.000Z.json",
+        "data/results/live-repairs-2026-11-18T20-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/attribution.test.ts",
+        "packages/plugin/src/repair-stream.ts"
+      ],
+      "limits": [
+        "proof needs schema violation",
+        "fallback name pays one UNKNOWN_TOOL round trip"
+      ]
+    },
+    {
+      "id": "P-0028",
+      "title": "A published sample carried this machine's home path",
+      "symptom": "shipped fixture and artifacts carried local workspace user path",
+      "rootCause": "redaction ran on artifact writers but not tracked fixtures",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "data/fixtures/toolcall-fusion/session-9045e2ec-seq-526.json",
+        "scripts/record.mjs",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/governance/shipped-samples.test.ts",
+        "packages/core/src/redact.ts"
+      ],
+      "limits": [
+        "fixture carries <home> placeholder rather than raw path"
+      ]
+    },
+    {
+      "id": "P-0029",
+      "title": "The pointers a successor acts on were prose nobody compared",
+      "symptom": "live handoff version pointers drifted behind shipped releases",
+      "rootCause": "no test compared handoff version claims against package.json",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0029-live-pointers.md",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/governance/handoff-truth.test.ts",
+        "tests/governance/release-procedure.test.ts",
+        "scripts/gate_size.mjs"
+      ],
+      "limits": [
+        "compares against local package.json offline"
+      ]
+    },
+    {
+      "id": "P-0030",
+      "title": "The name check read required and nothing else, and its counter was a running total",
+      "symptom": "open schemas ignored type/enum/const violations and unattributed counts leaked across repairs",
+      "rootCause": "fragmentFit checked required[] only; repair-stream kept counter outside per-decision loop",
+      "surface": "llm/stream",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0030-attribution-proof.md",
+        "packages/core/src/attribute.ts",
+        "data/results/live-repairs-2026-11-18T20-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/attribute.test.ts",
+        "tests/unit/attribution.test.ts",
+        "packages/plugin/src/repair-stream.ts"
+      ],
+      "limits": [
+        "open schema cannot prove foreign by extra keys alone",
+        "fits is not identity"
+      ]
+    },
+    {
+      "id": "P-0031",
+      "title": "The engine every mount loads had no budget, and a comment said it did",
+      "symptom": "The engine every mount loads had no budget, and a comment said it did",
+      "rootCause": "mechanism: docs/patches/P-0031-core-budget.md",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0031-core-budget.md",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "scripts/gate_size.mjs",
+        "scripts/lib/budgets.mjs",
+        "tests/governance/budget-split.test.ts"
+      ],
+      "limits": [
+        "limits: docs/patches/P-0031-core-budget.md"
+      ]
+    },
+    {
+      "id": "P-0032",
+      "title": "The ledger carried the narrative its patch docs already carried",
+      "symptom": "The ledger carried the narrative its patch docs already carried",
+      "rootCause": "mechanism: docs/patches/P-0032-registry-ledger-dedup.md",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0032-registry-ledger-dedup.md",
+        "packages/core/src/registry.ts",
+        "scripts/lib/budgets.mjs",
+        "data/results/patch-registry-2026-11-14T15-56-00.000Z.json",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "scripts/gate_size.mjs",
+        "tests/governance/ledgers.test.ts"
+      ],
+      "limits": [
+        "limits: docs/patches/P-0032-registry-ledger-dedup.md"
+      ]
+    },
+    {
+      "id": "P-0033",
+      "title": "A tool call with no identity was refused and then dispatched anyway",
+      "symptom": "block-end with empty id and name passed through and broke V4 session resume (#13211)",
+      "rootCause": "block-end rejection passed original block through even when identity was missing",
+      "surface": "llm/stream",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0033-empty-identity.md",
+        "packages/plugin/src/repair-stream.ts",
+        "data/results/live-empty-call-2026-11-14T16-02-00.000Z.json",
+        "data/results/live-identity-2026-11-18T22-40-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/repair-stream.test.ts",
+        "scripts/gate_size.mjs"
+      ],
+      "limits": [
+        "missing-id refuses before split",
+        "non-object parseable args stay untouched"
+      ]
+    },
+    {
+      "id": "P-0034",
+      "title": "A failed stream that no refusal explained was booked as a quiet one",
+      "symptom": "MALFORMED_RESPONSE without prior refusal booked nothing in journal (#11337)",
+      "rootCause": "isFusionFailure assumed every MALFORMED_RESPONSE had already been booked",
+      "surface": "llm/stream",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0034-unbooked-failure.md",
+        "packages/plugin/src/repair-stream.ts",
+        "data/results/live-repairs-2026-11-18T20-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/repair-stream.test.ts",
+        "scripts/gate_size.mjs"
+      ],
+      "limits": [
+        "turn still fails; seam books the error cleanly"
+      ]
+    },
+    {
+      "id": "P-0035",
+      "title": "A patch-layer row promised a module nothing resolved",
+      "symptom": "cordis.patch.yml module rename broke startup only at tarball install time (#12318)",
+      "rootCause": "namespace gate checked YAML shape without resolving module exports",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0035-patch-row-resolution.md",
+        "packages/plugin/cordis.patch.yml",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/governance/profile-patch-resolution.test.ts",
+        "scripts/gate_namespace.mjs"
+      ],
+      "limits": [
+        "verifies export resolution in suite, not host runtime"
+      ]
+    },
+    {
+      "id": "P-0036",
+      "title": "The host erased the id a delta-only stream had proved",
+      "symptom": "delta-only tool call assembled with id: \"\" and broke resume (#8653)",
+      "rootCause": "host assembler overwrote proven delta id when block-end omitted it",
+      "surface": "llm/stream",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0036-delta-identity.md",
+        "packages/plugin/src/repair-stream.ts",
+        "data/results/live-repairs-2026-11-18T20-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/repair-stream.test.ts",
+        "scripts/gate_size.mjs"
+      ],
+      "limits": [
+        "preserves delta-proven id; distinct non-empty ids pass through"
+      ]
+    },
+    {
+      "id": "P-0037",
+      "title": "One dropped closing delimiter killed the turn, and no proof was tried",
+      "symptom": "nested argument missing one ] failed as single-object (#12819)",
+      "rootCause": "single-object path tried reseal only and never checked unique closer restoration",
+      "surface": "llm/stream",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0037-missing-closer.md",
+        "data/fixtures/toolcall-fusion/missing-array-closer.json",
+        "data/results/live-linux-2026-11-15T10-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/closer.test.ts",
+        "tests/unit/toolcall-repair.test.ts",
+        "scripts/gate_size.mjs",
+        "data/fixtures/toolcall-fusion/ambiguous-closer.json"
+      ],
+      "limits": [
+        "pi-ai route only",
+        "missing final delimiter and ambiguous sites stay refused"
+      ]
+    },
+    {
+      "id": "P-0038",
+      "title": "The redaction was written on one platform and shipped to three",
+      "symptom": "The redaction was written on one platform and shipped to three",
+      "rootCause": "mechanism: docs/patches/P-0038-cross-platform-home-paths.md",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0038-cross-platform-home-paths.md",
+        "data/results/live-linux-2026-11-15T10-00-00.000Z.json",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/redact-platform.test.ts",
+        "tests/unit/redact.test.ts",
+        "packages/core/src/redact.ts"
+      ],
+      "limits": [
+        "limits: docs/patches/P-0038-cross-platform-home-paths.md"
+      ]
+    },
+    {
+      "id": "P-0039",
+      "title": "A recorder that only worked on Windows, and said \"no sessions\" when it failed",
+      "symptom": "A recorder that only worked on Windows, and said \"no sessions\" when it failed",
+      "rootCause": "mechanism: docs/patches/P-0039-portable-session-root.md",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0039-portable-session-root.md",
+        "scripts/lib/session-root.mjs",
+        "data/results/live-linux-2026-11-15T10-00-00.000Z.json",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/session-root.test.ts"
+      ],
+      "limits": [
+        "limits: docs/patches/P-0039-portable-session-root.md"
+      ]
+    },
+    {
+      "id": "P-0040",
+      "title": "The acceptance recorder owned a fixture count the package owns",
+      "symptom": "install acceptance rejected OK 8 fixture(s) because it hardcoded 6",
+      "rootCause": "acceptance recorder duplicated fixture count instead of reading data/fixtures",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0040-acceptance-fixture-count.md",
+        "scripts/lib/acceptance.mjs",
+        "data/results/install-acceptance-2026-11-15T12-20-00.000Z.json",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/acceptance.test.ts"
+      ],
+      "limits": [
+        "checks count and PASS lines; sync_fixtures --check checks drift"
+      ]
+    },
+    {
+      "id": "P-0041",
+      "title": "The installed CLI was silent on Linux, and exited 0",
+      "symptom": "installed POSIX bin symlink exited 0 with no output",
+      "rootCause": "isEntryPoint compared import.meta.url against unresolved symlink argv[1]",
+      "surface": "cli",
+      "status": "verified",
+      "severity": "critical",
+      "evidence": [
+        "docs/patches/P-0041-cli-bin-symlink.md",
+        "packages/plugin/src/cli.ts",
+        "data/results/live-linux-2026-11-15T10-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/cli-entry.test.ts",
+        "tests/e2e/cli.test.ts"
+      ],
+      "limits": [
+        "fixed forward in 0.4.12+"
+      ]
+    },
+    {
+      "id": "P-0042",
+      "title": "The profile and the refusal never met, and the seam cannot move the level",
+      "symptom": "explain ignored profile reasoningEffort conflicts against UNSUPPORTED_REASONING_EFFORT turns",
+      "rootCause": "scan counted failure class without comparing against mounted profile effort selection",
+      "surface": "cli",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0042-profile-effort-conflict.md",
+        "packages/plugin/src/explain-command.ts",
+        "data/results/prestep-enter-2026-11-15T17-55-00.000Z.json",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/refused-effort.test.ts"
+      ],
+      "limits": [
+        "reports conflict and exits 1; never clamps profile"
+      ]
+    },
+    {
+      "id": "P-0043",
+      "title": "The guard written for a fixture could not see it",
+      "symptom": "bare-code-value fixture leaked Windows user path despite shipped-samples guard",
+      "rootCause": "regex missed JSON-escaped quadruple backslashes before Users",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0043-shipped-sample-guard-shape.md",
+        "data/fixtures/toolcall-fusion/bare-code-value.json",
+        "data/results/live-linux-2026-11-15T15-00-00.000Z.json",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/governance/shipped-samples.test.ts"
+      ],
+      "limits": [
+        "fixed forward after 0.4.13"
+      ]
+    },
+    {
+      "id": "P-0044",
+      "title": "A truncated turn was counted, and nobody asked whether it answered",
+      "symptom": "scan counted max-tokens endings without reporting answered vs unanswered",
+      "rootCause": "census read turn/end only and ignored prior assistant/message content blocks",
+      "surface": "cli",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0044-turn-answered.md",
+        "packages/core/src/answer.ts",
+        "data/results/scan-r55-2026-11-16T10-20-00.000Z.json",
+        "data/results/live-census-2026-11-18T22-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/turn-answer.test.ts",
+        "tests/e2e/cli.test.ts"
+      ],
+      "limits": [
+        "counts max_tokens answerability without retrying"
+      ]
+    },
+    {
+      "id": "P-0045",
+      "title": "A refusal thrown before the stream starts never reaches the seam that names it",
+      "symptom": "prepareCall UNSUPPORTED_REASONING_EFFORT errors never reached agent/request-error",
+      "rootCause": "dsh-agent-loop emits agent/error on prepareCall throws; listener was on wrong seam",
+      "surface": "agent/error",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0045-preparation-refusal-seam.md",
+        "packages/plugin/src/failure-listener.ts",
+        "data/results/live-request-error-2026-11-16T15-10-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/agent-error-naming.test.ts",
+        "tests/unit/request-error.test.ts"
+      ],
+      "limits": [
+        "agent/error names failure only; shares deduplication cache with request-error"
+      ]
+    },
+    {
+      "id": "P-0046",
+      "title": "The first screens were one patch short and one release behind",
+      "symptom": "The first screens were one patch short and one release behind",
+      "rootCause": "mechanism: docs/patches/P-0046-public-page-completeness.md",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0046-public-page-completeness.md",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/governance/public-pages-complete.test.ts"
+      ],
+      "limits": [
+        "limits: docs/patches/P-0046-public-page-completeness.md"
+      ]
+    },
+    {
+      "id": "P-0047",
+      "title": "A turn that finished without answering anyone was never counted",
+      "symptom": "A turn that finished without answering anyone was never counted",
+      "rootCause": "mechanism: docs/patches/P-0047-completed-without-answer.md",
+      "surface": "cli",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0047-completed-without-answer.md",
+        "packages/plugin/src/session-scan.ts",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/completed-answer.test.ts",
+        "tests/e2e/cli.test.ts"
+      ],
+      "limits": [
+        "limits: docs/patches/P-0047-completed-without-answer.md"
+      ]
+    },
+    {
+      "id": "P-0048",
+      "title": "The platform boundary was prose, and prose is not a criterion",
+      "symptom": "CI ran Linux and Windows only while docs claimed macOS untested",
+      "rootCause": "ci.yml lacked a macOS verify job",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0048-macos-ci-criterion.md",
+        ".github/workflows/ci.yml",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "docs/patches/P-0048-macos-ci-criterion.md",
+        ".github/workflows/ci.yml"
+      ],
+      "limits": [
+        "CI proves suite on darwin, not desktop app mount"
+      ]
+    },
+    {
+      "id": "P-0049",
+      "title": "The pack counted a project it no longer described",
+      "symptom": "public-repo-facts.md counts and seam lists drifted behind registry",
+      "rootCause": "no governance test compared fact-pack counts/IDs with PATCHES",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0049-fact-pack-census.md",
+        "tests/governance/fact-pack-census.test.ts",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/governance/fact-pack-census.test.ts",
+        "tests/governance/facts-truth.test.ts"
+      ],
+      "limits": [
+        "checks presence and counts, not adjacent prose"
+      ]
+    },
+    {
+      "id": "P-0050",
+      "title": "A resumed session can lose a tool it already called, and nothing counted it",
+      "symptom": "resume/change request/header dropped previously called tools causing UNKNOWN_TOOL (#12348)",
+      "rootCause": "session-scan ignored request/header tool declarations",
+      "surface": "cli",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0050-capability-drift.md",
+        "data/results/capability-drift-2026-11-17T04-40-00.000Z.json",
+        "data/results/live-census-2026-11-18T22-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/capability-drift.test.ts",
+        "tests/unit/session-scan.test.ts"
+      ],
+      "limits": [
+        "counts previously called tools dropped by resume/change only"
+      ]
+    },
+    {
+      "id": "P-0051",
+      "title": "explain had no word for the tool a resume dropped",
+      "symptom": "explain omitted dropped_tools reported by scan",
+      "rootCause": "explain discarded dropped_tools when summarizing scan report",
+      "surface": "cli",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0051-explain-drift.md",
+        "data/results/explain-drift-2026-11-17T10-05-00.000Z.json",
+        "data/results/live-census-2026-11-18T22-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/e2e/explain-drift.test.ts"
+      ],
+      "limits": [
+        "finding only; cannot restore lost tools"
+      ]
+    },
+    {
+      "id": "P-0052",
+      "title": "A completed turn can end on the tool call the UI does not read",
+      "symptom": "completed turn ending on tool-call was miscounted as answered (#12741)",
+      "rootCause": "answer census treated final tool-call block as answered without separate counter",
+      "surface": "cli",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0052-completed-on-tool-call.md",
+        "data/results/live-toolcall-2026-11-17T13-30-00.000Z.json",
+        "data/results/live-r72-2026-11-19T00-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/on-tool-call.test.ts",
+        "tests/e2e/explain-toolcall.test.ts"
+      ],
+      "limits": [
+        "counts completed turns ending on tool-call only"
+      ]
+    },
+    {
+      "id": "P-0053",
+      "title": "A chunk the wrapper cannot read became this plugin's exception",
+      "symptom": "null chunk, non-string arguments, missing block, or missing finish reason threw TypeError",
+      "rootCause": "llm/stream loop read chunk fields without runtime shape guards",
+      "surface": "llm/stream",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0053-fail-open-foreign-chunks.md",
+        "data/results/hostile-neighbours-2026-11-18T11-30-00.000Z.json",
+        "data/results/live-neighbours-2026-11-18T20-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/neighbour-hostile.test.ts"
+      ],
+      "limits": [
+        "fail-open stream reads quiet: foreign chunk moves no counter",
+        "only fields read by wrapper are checked",
+        "neighbour mutating chunks or returning its own stream is out of scope",
+        "null chunk and block-end without block stay unattributable"
+      ]
+    },
+    {
+      "id": "P-0054",
+      "title": "The fallback name was borrowed even when the profile already owned it",
+      "symptom": "profile declaring remedy_unattributed received repaired fragments under its own tool name",
+      "rootCause": "dispatch sites emitted UNATTRIBUTED_NAME without checking options.tools",
+      "surface": "llm/stream",
+      "status": "verified",
+      "severity": "major",
+      "evidence": [
+        "docs/patches/P-0054-reserved-name-no-fallback.md",
+        "data/results/hostile-neighbours-2026-11-18T11-30-00.000Z.json",
+        "data/results/live-neighbours-2026-11-18T20-00-00.000Z.json"
+      ],
+      "guards": [
+        "tests/unit/reserved-name.test.ts"
+      ],
+      "limits": [
+        "abandons rescue when fallback name is already declared in options.tools"
+      ]
+    },
+    {
+      "id": "P-0055",
+      "title": "The reach metric called a window key \"newest\"",
+      "symptom": "latestShare derived newest two versions from download window keys instead of npm registry",
+      "rootCause": "releases published after window end had no row and were silently dropped",
+      "surface": "scripts",
+      "status": "verified",
+      "severity": "minor",
+      "evidence": [
+        "docs/patches/P-0055-reach-newest-from-registry.md",
+        "data/results/live-reach-2026-11-20T09-10-00.000Z.json"
+      ],
+      "guards": [
+        "tests/governance/promotion.test.ts",
+        "scripts/record.mjs"
+      ],
+      "limits": [
+        "share with missing versions is a lower bound, marked comparable: false"
+      ]
+    }
+  ]
+}

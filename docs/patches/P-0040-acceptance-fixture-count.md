@@ -97,7 +97,7 @@ patch. The registry record is paid the usual way (P-0032 compaction).
 ```powershell
 pnpm run build
 node --test tests/unit/acceptance.test.ts          # 6 tests
-node scripts/record_install_acceptance.mjs --version 0.4.11 --stamp <ISO>
+node scripts/record.mjs --kind install-acceptance --version 0.4.11 --stamp <ISO>
 # and the negative control: the same judgment against a six-fixture claim
 ```
 ## R72 witness

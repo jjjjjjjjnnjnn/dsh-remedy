@@ -46,24 +46,35 @@ export interface SeamInventory {
   readonly warnings: readonly string[]
 }
 
-const SEAM = /[a-z][a-z0-9_-]*\/[a-z][a-z0-9_/-]*/
-const ON_CALL = /(?:^|[^\w])on\(\s*['"]([^'"]+)['"]/g
-const EMIT_CALL = /(?:^|[^\w])emit\(\s*['"]([^'"]+)['"]/g
+const SEAM_TEST = /[a-z][a-z0-9_-]*\/[a-z][a-z0-9_/-]*/
+const ON_CALL = /\bon\(\s*['"]([^'"]+)['"]/g
+const EMIT_CALL = /\bemit\(\s*['"]([^'"]+)['"]/g
+const PREPEND = /prepend\s*:\s*true/
 const OPTIONS_WINDOW = 600
 
 /** One source substring that is a registration. */
 export function registrationsIn(text: string): SeamRegistration[] {
+  const hasOn = text.includes('on(') && (text.includes("'") || text.includes('"'))
+  const hasEmit = text.includes('emit(') && (text.includes("'") || text.includes('"'))
+  if (!hasOn && !hasEmit) return []
+
   const found: SeamRegistration[] = []
-  for (const [mode, pattern] of [['on', ON_CALL], ['emit', EMIT_CALL]] as const) {
+  const scan = (mode: 'on' | 'emit', pattern: RegExp): void => {
     pattern.lastIndex = 0
     let match: RegExpExecArray | null
     while ((match = pattern.exec(text)) !== null) {
       const seam = match[1] ?? ''
-      if (!SEAM.test(seam)) continue
-      const tail = text.slice(match.index, match.index + OPTIONS_WINDOW)
-      found.push({ seam, mode, prepend: /prepend\s*:\s*true/.test(tail) })
+      if (!SEAM_TEST.test(seam)) continue
+      const pAt = text.indexOf('prepend', match.index)
+      const prepend =
+        pAt !== -1 &&
+        pAt < match.index + OPTIONS_WINDOW &&
+        PREPEND.test(text.slice(match.index, match.index + OPTIONS_WINDOW))
+      found.push({ seam, mode, prepend })
     }
   }
+  if (hasOn) scan('on', ON_CALL)
+  if (hasEmit) scan('emit', EMIT_CALL)
   return found
 }
 

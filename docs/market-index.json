@@ -61,6 +61,26 @@
       },
       "versions": [
         {
+          "version": "0.5.1",
+          "publishTimestamp": 1796677122.234,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.0-rc.1 <0.3.0-0"
+          }
+        },
+        {
+          "version": "0.5.0",
+          "publishTimestamp": 1796674220.48,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.0-rc.1 <0.3.0-0"
+          }
+        },
+        {
           "version": "0.4.20",
           "publishTimestamp": 1795072925.341,
           "source": {
@@ -254,7 +274,7 @@
     }
   ],
   "head": {
-    "en": "The published 0.4.20 artifact carries fifty-four patches, which is what this index pins: the npm bytes, measured on DSH 0.2.2-rc.3 on Windows and Linux. The repository tree and the published tarball are the same version. The supported range is unchanged, so this index still pins the npm bytes rather than a commit.",
-    "zh": "已发布的 0.4.20 产物带五十四个补丁，本索引钉的就是它：npm 字节，并在 DSH 0.2.2-rc.3 上（Windows 与 Linux）实测。仓库这棵树与已发布的 tarball 是同一版。适配范围未变，所以本索引仍钉 npm 字节而不是某个提交。"
+    "en": "The published 0.5.1 artifact carries fifty-five patches, which is what this index pins: the npm bytes, verified via cold install on Windows (with Linux live witness on the same engine) and scanned on DSH 0.2.3-alpha.4. The repository tree and the published tarball are the same version. The supported range is unchanged, so this index still pins the npm bytes rather than a commit.",
+    "zh": "已发布的 0.5.1 产物带五十五个补丁，本索引钉的就是它：npm 字节，在 Windows 上完成冷装验收（同引擎已在 Linux 真机见证）并扫描 DSH 0.2.3-alpha.4。仓库这棵树与已发布的 tarball 是同一版。适配范围未变，所以本索引仍钉 npm 字节而不是某个提交。"
   }
 }

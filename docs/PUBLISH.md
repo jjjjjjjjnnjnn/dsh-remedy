@@ -17,7 +17,7 @@ git -C .. push https://github.com/jjjjjjjjnnjnn/dsh-remedy.git public-remedy:mai
 ## Repository status
 
 - Public repo: `https://github.com/jjjjjjjjnnjnn/dsh-remedy` (metadata in `docs/copy/repo-metadata.json`, private vulnerability reporting enabled, `.github/dependabot.yml` active).
-- npm: both packages are published at `0.4.20` (local release candidate currently `0.5.0`).
+- npm: both packages are published at `0.5.1` (currently `0.5.1`).
 
 ## Publishing a release
 

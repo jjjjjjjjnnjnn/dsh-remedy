@@ -13,132 +13,6 @@
       "frozen_at": "2026-11-19T10:00:00.000Z"
     },
     {
-      "name": "changelog",
-      "target": "CHANGELOG.md",
-      "model": "in-session",
-      "generated_at": "2026-12-07T20:15:37.708Z",
-      "facts_sha256": "33436659063af4d9f514c6c69f643de5d3696aafa8dc534a8d3e7cb0c94058d1",
-      "draft_sha256": "812e46d7cf28074b7222a88060f08440a08f7892971cf83cf0556641151f8d23",
-      "output_sha256": "812e46d7cf28074b7222a88060f08440a08f7892971cf83cf0556641151f8d23"
-    },
-    {
-      "name": "contributing",
-      "target": "CONTRIBUTING.md",
-      "model": "in-session",
-      "generated_at": "2026-12-07T20:15:37.824Z",
-      "facts_sha256": "33436659063af4d9f514c6c69f643de5d3696aafa8dc534a8d3e7cb0c94058d1",
-      "draft_sha256": "025ecf6c7885d2b0ca17ad186b176151044d479a656da8895b9c3ab6cc14ced6",
-      "output_sha256": "025ecf6c7885d2b0ca17ad186b176151044d479a656da8895b9c3ab6cc14ced6"
-    },
-    {
-      "name": "security",
-      "target": "SECURITY.md",
-      "model": "in-session",
-      "generated_at": "2026-12-07T20:15:37.937Z",
-      "facts_sha256": "33436659063af4d9f514c6c69f643de5d3696aafa8dc534a8d3e7cb0c94058d1",
-      "draft_sha256": "9fe2a67b388d8e8699eb7c15e50657c248a092b25948cd03d3a1a9a9f30e1db8",
-      "output_sha256": "9fe2a67b388d8e8699eb7c15e50657c248a092b25948cd03d3a1a9a9f30e1db8"
-    },
-    {
-      "name": "code-of-conduct",
-      "target": "CODE_OF_CONDUCT.md",
-      "model": "in-session",
-      "generated_at": "2026-12-07T20:15:38.048Z",
-      "facts_sha256": "33436659063af4d9f514c6c69f643de5d3696aafa8dc534a8d3e7cb0c94058d1",
-      "draft_sha256": "9dc6c44f8c0122a8cbcb701f87acc264f2fb21d4cbecb63f8b027b28215ca31e",
-      "output_sha256": "9dc6c44f8c0122a8cbcb701f87acc264f2fb21d4cbecb63f8b027b28215ca31e"
-    },
-    {
-      "name": "package-readme-core",
-      "target": "packages/core/README.md",
-      "model": "in-session",
-      "generated_at": "2026-12-07T20:15:38.159Z",
-      "facts_sha256": "33436659063af4d9f514c6c69f643de5d3696aafa8dc534a8d3e7cb0c94058d1",
-      "draft_sha256": "81cd4042a4d7c2158fbae26171b0228038181c8ef070524d53199c537b530392",
-      "output_sha256": "81cd4042a4d7c2158fbae26171b0228038181c8ef070524d53199c537b530392"
-    },
-    {
-      "name": "package-readme-plugin-zh",
-      "target": "packages/plugin/README.zh.md",
-      "model": "in-session",
-      "generated_at": "2026-12-07T20:15:38.291Z",
-      "facts_sha256": "33436659063af4d9f514c6c69f643de5d3696aafa8dc534a8d3e7cb0c94058d1",
-      "draft_sha256": "01fcafca53661b4399760b058ea18d8fbe6021b2fff31c1e4ecc73be50b4d0c0",
-      "output_sha256": "01fcafca53661b4399760b058ea18d8fbe6021b2fff31c1e4ecc73be50b4d0c0"
-    },
-    {
-      "name": "metadata",
-      "target": "docs/copy/repo-metadata.json",
-      "model": "in-session",
-      "generated_at": "2026-12-07T20:15:38.430Z",
-      "facts_sha256": "33436659063af4d9f514c6c69f643de5d3696aafa8dc534a8d3e7cb0c94058d1",
-      "draft_sha256": "a9065755c4da6a7933fdeabfb743a2b4c4d6e753a01ee97811a36f0757ba4dcf",
-      "output_sha256": "a9065755c4da6a7933fdeabfb743a2b4c4d6e753a01ee97811a36f0757ba4dcf"
-    },
-    {
-      "name": "readme",
-      "target": "README.md",
-      "model": "in-session",
-      "generated_at": "2026-12-07T20:15:38.573Z",
-      "facts_sha256": "33436659063af4d9f514c6c69f643de5d3696aafa8dc534a8d3e7cb0c94058d1",
-      "draft_sha256": "69eeabadc49ade4afa44dc27d757faca16fa983986b38a94addc4d02e2e928f6",
-      "output_sha256": "69eeabadc49ade4afa44dc27d757faca16fa983986b38a94addc4d02e2e928f6"
-    },
-    {
-      "name": "readme-zh",
-      "target": "README.zh-CN.md",
-      "model": "in-session",
-      "generated_at": "2026-12-07T20:15:38.694Z",
-      "facts_sha256": "33436659063af4d9f514c6c69f643de5d3696aafa8dc534a8d3e7cb0c94058d1",
-      "draft_sha256": "c20708421ca48d4acf90651651f6b18473abc55afd9ef8b521acd0799b02e8fa",
-      "output_sha256": "c20708421ca48d4acf90651651f6b18473abc55afd9ef8b521acd0799b02e8fa"
-    },
-    {
-      "name": "templates:.github/ISSUE_TEMPLATE/bug_report.yml",
-      "target": ".github/ISSUE_TEMPLATE/bug_report.yml",
-      "model": "in-session",
-      "generated_at": "2026-12-07T20:15:38.810Z",
-      "facts_sha256": "33436659063af4d9f514c6c69f643de5d3696aafa8dc534a8d3e7cb0c94058d1",
-      "draft_sha256": "f56615e214bc297cf4ba581a6b5094235bd236634148c596e9581aeb405272b8",
-      "output_sha256": "f56615e214bc297cf4ba581a6b5094235bd236634148c596e9581aeb405272b8"
-    },
-    {
-      "name": "templates:.github/ISSUE_TEMPLATE/feature_request.yml",
-      "target": ".github/ISSUE_TEMPLATE/feature_request.yml",
-      "model": "in-session",
-      "generated_at": "2026-12-07T20:15:38.926Z",
-      "facts_sha256": "33436659063af4d9f514c6c69f643de5d3696aafa8dc534a8d3e7cb0c94058d1",
-      "draft_sha256": "95e334680ad5a7a603abc0f005a5fb37a263d4a932e46c24aa591f7543c1bfcf",
-      "output_sha256": "95e334680ad5a7a603abc0f005a5fb37a263d4a932e46c24aa591f7543c1bfcf"
-    },
-    {
-      "name": "templates:.github/ISSUE_TEMPLATE/config.yml",
-      "target": ".github/ISSUE_TEMPLATE/config.yml",
-      "model": "in-session",
-      "generated_at": "2026-12-07T20:15:39.038Z",
-      "facts_sha256": "33436659063af4d9f514c6c69f643de5d3696aafa8dc534a8d3e7cb0c94058d1",
-      "draft_sha256": "e354d0e18d416509296e613235167a334ca2c4c8b83ece393b9eea05066831b2",
-      "output_sha256": "e354d0e18d416509296e613235167a334ca2c4c8b83ece393b9eea05066831b2"
-    },
-    {
-      "name": "templates:.github/PULL_REQUEST_TEMPLATE.md",
-      "target": ".github/PULL_REQUEST_TEMPLATE.md",
-      "model": "in-session",
-      "generated_at": "2026-12-07T20:15:39.159Z",
-      "facts_sha256": "33436659063af4d9f514c6c69f643de5d3696aafa8dc534a8d3e7cb0c94058d1",
-      "draft_sha256": "f24428fb646baf4ad6db682e31289ed3567865e82604bb730c8c0b8a1c24f94d",
-      "output_sha256": "f24428fb646baf4ad6db682e31289ed3567865e82604bb730c8c0b8a1c24f94d"
-    },
-    {
-      "name": "package-readme-plugin",
-      "target": "packages/plugin/README.md",
-      "model": "in-session",
-      "generated_at": "2026-12-07T20:15:39.294Z",
-      "facts_sha256": "33436659063af4d9f514c6c69f643de5d3696aafa8dc534a8d3e7cb0c94058d1",
-      "draft_sha256": "fcf3f9d6d2aa6001567576b724d1cff866a93892ed623007a87afd167458968c",
-      "output_sha256": "fcf3f9d6d2aa6001567576b724d1cff866a93892ed623007a87afd167458968c"
-    },
-    {
       "name": "release-notes",
       "target": "docs/copy/release-notes/v0.5.0.md",
       "model": "in-session",
@@ -147,7 +21,143 @@
       "draft_sha256": "f3a5c259f185fdfc5562c645f863b2c7270a73a5d5b56a755d69c0188b826bea",
       "output_sha256": "f3a5c259f185fdfc5562c645f863b2c7270a73a5d5b56a755d69c0188b826bea",
       "frozen_at": "2026-12-07T20:16:04.769Z"
+    },
+    {
+      "name": "changelog",
+      "target": "CHANGELOG.md",
+      "model": "in-session",
+      "generated_at": "2026-12-07T21:07:27.769Z",
+      "facts_sha256": "5bda68b58c6acbd9d15a6c3430a23ae7ebc0505a0d0f3a750c944a2b2f96b9dc",
+      "draft_sha256": "74a159f4302f9af0a20b4bf727abfaaad5b50fe0d71f963721303eb0f68edd48",
+      "output_sha256": "74a159f4302f9af0a20b4bf727abfaaad5b50fe0d71f963721303eb0f68edd48"
+    },
+    {
+      "name": "contributing",
+      "target": "CONTRIBUTING.md",
+      "model": "in-session",
+      "generated_at": "2026-12-07T21:07:27.910Z",
+      "facts_sha256": "5bda68b58c6acbd9d15a6c3430a23ae7ebc0505a0d0f3a750c944a2b2f96b9dc",
+      "draft_sha256": "025ecf6c7885d2b0ca17ad186b176151044d479a656da8895b9c3ab6cc14ced6",
+      "output_sha256": "025ecf6c7885d2b0ca17ad186b176151044d479a656da8895b9c3ab6cc14ced6"
+    },
+    {
+      "name": "security",
+      "target": "SECURITY.md",
+      "model": "in-session",
+      "generated_at": "2026-12-07T21:07:28.041Z",
+      "facts_sha256": "5bda68b58c6acbd9d15a6c3430a23ae7ebc0505a0d0f3a750c944a2b2f96b9dc",
+      "draft_sha256": "9fe2a67b388d8e8699eb7c15e50657c248a092b25948cd03d3a1a9a9f30e1db8",
+      "output_sha256": "9fe2a67b388d8e8699eb7c15e50657c248a092b25948cd03d3a1a9a9f30e1db8"
+    },
+    {
+      "name": "code-of-conduct",
+      "target": "CODE_OF_CONDUCT.md",
+      "model": "in-session",
+      "generated_at": "2026-12-07T21:07:28.156Z",
+      "facts_sha256": "5bda68b58c6acbd9d15a6c3430a23ae7ebc0505a0d0f3a750c944a2b2f96b9dc",
+      "draft_sha256": "9dc6c44f8c0122a8cbcb701f87acc264f2fb21d4cbecb63f8b027b28215ca31e",
+      "output_sha256": "9dc6c44f8c0122a8cbcb701f87acc264f2fb21d4cbecb63f8b027b28215ca31e"
+    },
+    {
+      "name": "package-readme-core",
+      "target": "packages/core/README.md",
+      "model": "in-session",
+      "generated_at": "2026-12-07T21:07:28.281Z",
+      "facts_sha256": "5bda68b58c6acbd9d15a6c3430a23ae7ebc0505a0d0f3a750c944a2b2f96b9dc",
+      "draft_sha256": "81cd4042a4d7c2158fbae26171b0228038181c8ef070524d53199c537b530392",
+      "output_sha256": "81cd4042a4d7c2158fbae26171b0228038181c8ef070524d53199c537b530392"
+    },
+    {
+      "name": "package-readme-plugin-zh",
+      "target": "packages/plugin/README.zh.md",
+      "model": "in-session",
+      "generated_at": "2026-12-07T21:07:28.422Z",
+      "facts_sha256": "5bda68b58c6acbd9d15a6c3430a23ae7ebc0505a0d0f3a750c944a2b2f96b9dc",
+      "draft_sha256": "772039447c9892e3b49749bb5cbb41085f55f44ca7a02eb32c7201b653d4e935",
+      "output_sha256": "772039447c9892e3b49749bb5cbb41085f55f44ca7a02eb32c7201b653d4e935"
+    },
+    {
+      "name": "metadata",
+      "target": "docs/copy/repo-metadata.json",
+      "model": "in-session",
+      "generated_at": "2026-12-07T21:07:28.547Z",
+      "facts_sha256": "5bda68b58c6acbd9d15a6c3430a23ae7ebc0505a0d0f3a750c944a2b2f96b9dc",
+      "draft_sha256": "0ede054162012895fbf0f679b538fa51ee43ac7ddaeaf9c514f7ba70a623dc7c",
+      "output_sha256": "0ede054162012895fbf0f679b538fa51ee43ac7ddaeaf9c514f7ba70a623dc7c"
+    },
+    {
+      "name": "readme",
+      "target": "README.md",
+      "model": "in-session",
+      "generated_at": "2026-12-07T21:07:28.681Z",
+      "facts_sha256": "5bda68b58c6acbd9d15a6c3430a23ae7ebc0505a0d0f3a750c944a2b2f96b9dc",
+      "draft_sha256": "a68d905722aaf422d212364f81670b8eee5183d2cd3a789aad942f602a880df5",
+      "output_sha256": "a68d905722aaf422d212364f81670b8eee5183d2cd3a789aad942f602a880df5"
+    },
+    {
+      "name": "readme-zh",
+      "target": "README.zh-CN.md",
+      "model": "in-session",
+      "generated_at": "2026-12-07T21:07:28.848Z",
+      "facts_sha256": "5bda68b58c6acbd9d15a6c3430a23ae7ebc0505a0d0f3a750c944a2b2f96b9dc",
+      "draft_sha256": "54f32ad984e64a2db950f112cec16dadcc380d1e0b11590eb54e6c5e0527b355",
+      "output_sha256": "54f32ad984e64a2db950f112cec16dadcc380d1e0b11590eb54e6c5e0527b355"
+    },
+    {
+      "name": "templates:.github/ISSUE_TEMPLATE/bug_report.yml",
+      "target": ".github/ISSUE_TEMPLATE/bug_report.yml",
+      "model": "in-session",
+      "generated_at": "2026-12-07T21:07:28.997Z",
+      "facts_sha256": "5bda68b58c6acbd9d15a6c3430a23ae7ebc0505a0d0f3a750c944a2b2f96b9dc",
+      "draft_sha256": "f56615e214bc297cf4ba581a6b5094235bd236634148c596e9581aeb405272b8",
+      "output_sha256": "f56615e214bc297cf4ba581a6b5094235bd236634148c596e9581aeb405272b8"
+    },
+    {
+      "name": "templates:.github/ISSUE_TEMPLATE/feature_request.yml",
+      "target": ".github/ISSUE_TEMPLATE/feature_request.yml",
+      "model": "in-session",
+      "generated_at": "2026-12-07T21:07:29.114Z",
+      "facts_sha256": "5bda68b58c6acbd9d15a6c3430a23ae7ebc0505a0d0f3a750c944a2b2f96b9dc",
+      "draft_sha256": "95e334680ad5a7a603abc0f005a5fb37a263d4a932e46c24aa591f7543c1bfcf",
+      "output_sha256": "95e334680ad5a7a603abc0f005a5fb37a263d4a932e46c24aa591f7543c1bfcf"
+    },
+    {
+      "name": "templates:.github/ISSUE_TEMPLATE/config.yml",
+      "target": ".github/ISSUE_TEMPLATE/config.yml",
+      "model": "in-session",
+      "generated_at": "2026-12-07T21:07:29.247Z",
+      "facts_sha256": "5bda68b58c6acbd9d15a6c3430a23ae7ebc0505a0d0f3a750c944a2b2f96b9dc",
+      "draft_sha256": "e354d0e18d416509296e613235167a334ca2c4c8b83ece393b9eea05066831b2",
+      "output_sha256": "e354d0e18d416509296e613235167a334ca2c4c8b83ece393b9eea05066831b2"
+    },
+    {
+      "name": "templates:.github/PULL_REQUEST_TEMPLATE.md",
+      "target": ".github/PULL_REQUEST_TEMPLATE.md",
+      "model": "in-session",
+      "generated_at": "2026-12-07T21:07:29.404Z",
+      "facts_sha256": "5bda68b58c6acbd9d15a6c3430a23ae7ebc0505a0d0f3a750c944a2b2f96b9dc",
+      "draft_sha256": "f24428fb646baf4ad6db682e31289ed3567865e82604bb730c8c0b8a1c24f94d",
+      "output_sha256": "f24428fb646baf4ad6db682e31289ed3567865e82604bb730c8c0b8a1c24f94d"
+    },
+    {
+      "name": "package-readme-plugin",
+      "target": "packages/plugin/README.md",
+      "model": "in-session",
+      "generated_at": "2026-12-07T21:07:29.540Z",
+      "facts_sha256": "5bda68b58c6acbd9d15a6c3430a23ae7ebc0505a0d0f3a750c944a2b2f96b9dc",
+      "draft_sha256": "591284da5dd868311e4371f7c5b787f851ee8628bc4f79301c7b0518e90b1d39",
+      "output_sha256": "591284da5dd868311e4371f7c5b787f851ee8628bc4f79301c7b0518e90b1d39"
+    },
+    {
+      "name": "release-notes-051",
+      "target": "docs/copy/release-notes/v0.5.1.md",
+      "model": "in-session",
+      "generated_at": "2026-12-07T21:07:29.685Z",
+      "facts_sha256": "5bda68b58c6acbd9d15a6c3430a23ae7ebc0505a0d0f3a750c944a2b2f96b9dc",
+      "draft_sha256": "3a2e05a866d79e2681965679af30f7f01c52e17dd7a23c215faf0986d35b61b1",
+      "output_sha256": "3a2e05a866d79e2681965679af30f7f01c52e17dd7a23c215faf0986d35b61b1",
+      "frozen_at": "2026-12-07T21:07:29.827Z"
     }
   ],
-  "updated_at": "2026-12-07T20:16:04.769Z"
+  "updated_at": "2026-12-07T21:07:29.827Z"
 }

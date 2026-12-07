@@ -1,5 +1,5 @@
 /** Read-only profile walker for the seam inventory. Never writes to the profile. */
-import { existsSync, readFileSync, readdirSync, statSync, type Dirent } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync, type Dirent } from 'node:fs'
 import { join, relative } from 'node:path'
 import { registrationsIn, reservedUsesIn, type SeamPackage } from './seams.js'
 
@@ -46,7 +46,23 @@ export function scanProfile(profileDir: string): ProfileScan {
   const skipped_large_files: string[] = []
   let files_read = 0
   let bytes_read = 0
+  const seen = new Set<string>()
+  const dirs: string[] = []
+  const addDir = (d: string): void => {
+    let real = d
+    try { real = realpathSync(d) } catch { /* keep raw path if realpath fails */ }
+    if (seen.has(real)) return
+    seen.add(real)
+    dirs.push(d)
+  }
   for (const dir of pkgDirs(join(profileDir, 'node_modules'))) {
+    addDir(dir)
+    const nestedNm = join(dir, 'node_modules')
+    if (existsSync(nestedNm)) {
+      for (const nested of pkgDirs(nestedNm)) addDir(nested)
+    }
+  }
+  for (const dir of dirs) {
     let pkg: { name?: unknown; version?: unknown }
     try { pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) } catch {
       unreadable_dirs.push(relative(profileDir, dir).replaceAll('\\', '/'))

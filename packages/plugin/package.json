@@ -1,6 +1,7 @@
 {
   "name": "dsh-remedy",
-  "version": "0.5.0",
+  "version": "0.5.1",
+  "icon": "./icon.svg",
   "description": "DeepSeek Harness patch set that intercepts MALFORMED_RESPONSE streams, splits fused tool-call arguments, re-throws unprovable buffers, and names the deterministic refusals it does not retry.",
   "type": "module",
   "bin": {
@@ -21,12 +22,16 @@
       "types": "./dist/session-scan.d.ts",
       "default": "./dist/session-scan.js"
     },
+    "./icon.svg": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "!dist/**/*.map",
     "fixtures",
+    "icon.svg",
+    "locale",
     "cordis.patch.yml",
     "README.md",
     "README.zh.md"
@@ -38,11 +43,17 @@
   "keywords": [
     "dsh",
     "dsh-plugin",
+    "deepseek",
     "deepseek-harness",
+    "cordis",
+    "cordis-plugin",
     "remedy",
     "repair",
     "tool-call",
-    "malformed-response"
+    "malformed-response",
+    "stream-repair",
+    "json-repair",
+    "session-diagnostics"
   ],
   "repository": {
     "type": "git",
@@ -54,8 +65,19 @@
     "dsh": ">=0.2.0-rc.1 <0.3.0-0"
   },
   "dsh": {
+    "plugin": true,
+    "kind": "server",
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "compatibility": {
+      "dsh": ">=0.2.0-rc.1 <0.3.0-0",
+      "dshReleases": {
+        "0.2.2-rc.1": "compatible",
+        "0.2.2-rc.3": "compatible",
+        "0.2.2-rc.5": "compatible",
+        "0.2.3-alpha.4": "compatible"
+      }
     },
     "catalog": {
       "category": "dev",
@@ -87,7 +109,7 @@
     "build": "tsc -b",
     "prepack": "node ../../scripts/sync_fixtures.mjs"
   },
-  "homepage": "https://github.com/jjjjjjjjnnjnn/dsh-remedy#readme",
+  "homepage": "https://jjjjjjjjnnjnn.github.io/dsh-remedy/",
   "bugs": {
     "url": "https://github.com/jjjjjjjjnnjnn/dsh-remedy/issues"
   }

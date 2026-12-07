@@ -6,13 +6,13 @@
 
 | 项 | 值 |
 |---|---|
-| 版本 | `0.5.0` **已发布**（`dsh-remedy` 与 `dsh-remedy-core` npm `latest` 均为 `0.5.0`；前版 `0.4.20`）。 |
+| 版本 | `0.5.1` **已发布**（双包 npm `latest`，冷装验收通过）；本机桌面运行 `0.2.3-alpha.4` 且两个 profile 已升至 `0.5.1`。 |
 | 补丁 | 五十五个，全部 `verified` / `0 tested`（`llm/stream` 12、`agent/request-error` 1、`agent/error` 2、`cli` 13、`scripts` 26、`profile` 1）；逐条症状与边界见 `packages/core/src/registry.ts` 与 `docs/patches/`。 |
-| 基线 | **7 gates / `--mutate` 7-7 ALL GREEN**、`cli verify` `OK 8 fixture(s)`；字节账 plugin **72 450 / 76 000**（常驻 32 061 / 35 000、CLI 40 389 / 41 500）、core **71 375 / 76 000**、registry **26 848 / 30 000**（R88 优化与瘦身并下调 cap；`0.4.20` R83 交付时 CLI 余量 **1 186 B**）。 |
-| 包体 | **已发布 0.5.0 = 30 158 B 压缩 / 40 文件 / 104 319 B 解包**（sha1 `bef381f7…`）、core **0.5.0 = 25 733 B / 33 / 87 914**（sha1 `38425875…`，`dsh-remedy-core: 0.5.0` 无 `workspace:*`）；前版 0.4.20 = 36 666 B / 38 / 121 801、core 36 392 B / 29 / 123 830。**这一棵树**：emit 总量 **72 450 / 76 000**（常驻 32 061 / 35 000，CLI 40 389 / 41 500），core 的 dist 是 **71 375 / 76 000**（registry.js 26 848 / 30 000）。 |
-| 公开仓库 | <https://github.com/jjjjjjjjnnjnn/dsh-remedy> · releases `v0.1.0` … `v0.4.20` / **`v0.5.0`**（0.2.0 / 0.3.0 / 0.3.1 从不单独发 release）；`v0.5.0` 的正文与 `docs/copy/release-notes/v0.5.0.md` 逐字节比对；`main` 通过 `commit-tree` 从容器 `main:dsh-remedy` 同步并核对 tree 相等；`0.4.13` 已 `npm deprecate`。 |
-| 装机验收 | `0.5.0` 冷装验收 `data/results/install-acceptance-2026-12-07T20-12-37.000Z.json`（`ok: true`、`OK 8 fixture(s)`）；发布读数 `data/results/publish-2026-12-07T20-12-14.000Z.json`；`0.4.20` 冷装验收 `data/results/install-acceptance-2026-11-19T09-35-00.000Z.json`；桌面 turn 实测 `data/results/live-desktop-2026-11-19T10-00-00.000Z.json`（`R76-DESKTOP-0420-OK`、`quiet`）。 |
-| 下一件事 | R88（M1–M6 + 发布与推广）：`0.5.0` 已发布到 npm 并完成冷装验收；同步公开仓库 `v0.5.0`、推进社区回复 / KB 总线与 `0.2.3-alpha.4` 兼容性探针/升级。 |
+| 基线 | **7 gates / `--mutate` 7-7 ALL GREEN**、`cli verify` `OK 8 fixture(s)`；字节账 plugin **72 450 / 76 000**（常驻 32 061 / 35 000、CLI 40 389 / 41 500）、core **71 906 / 76 000**、registry **26 848 / 30 000**（R88 优化与瘦身并下调 cap；`0.4.20` R83 交付时 CLI 余量 **1 186 B**）。 |
+| 包体 | **已发布 0.5.1 = plugin 30 784 B 压缩 / 43 文件 / 106 039 B 解包**（sha1 `db0adfc1…`）、**core 25 846 B / 33 / 88 445**（sha1 `790ae422…`，`dsh-remedy-core: 0.5.1` 无 `workspace:*`）；上版 0.5.0（30 158 B / 25 733 B）。**这一棵树**：emit 总量 **72 450 / 76 000**（常驻 32 061 / 35 000，CLI 40 389 / 41 500），core 的 dist 是 **71 906 / 76 000**（registry.js 26 848 / 30 000）。 |
+| 公开仓库 | <https://github.com/jjjjjjjjnnjnn/dsh-remedy> · releases `v0.1.0` … `v0.5.0` / **`v0.5.1`**（0.2.0 / 0.3.0 / 0.3.1 从不单独发 release）；`v0.5.1` 的正文与 `docs/copy/release-notes/v0.5.1.md` 逐字节比对；`main` 通过 `commit-tree` 从容器 `main:dsh-remedy` 同步并核对 tree 相等；`0.4.13` 已 `npm deprecate`。 |
+| 装机验收 | `0.5.1` 冷装验收 `data/results/install-acceptance-2026-12-07T21-00-17.326Z.json`（`ok: true`、`OK 8 fixture(s)`）；发布读数 `data/results/publish-2026-12-07T21-00-13.427Z.json`；`0.5.0` 冷装验收 `data/results/install-acceptance-2026-12-07T20-12-37.000Z.json`；`0.4.20` 冷装验收 `data/results/install-acceptance-2026-11-19T09-35-00.000Z.json`；桌面 turn 实测 `data/results/live-desktop-2026-11-19T10-00-00.000Z.json`（`R76-DESKTOP-0420-OK`、`quiet`）。 |
+| 下一件事 | `0.5.1` 已发布至 npm、GitHub Release `v0.5.1` 与在线 Playground（<https://jjjjjjjjnnjnn.github.io/dsh-remedy/>）已上线；按冷却窗口推进社区与目录同步（12-13 目录、12-14 DSH Discussions、12-19 `dsh.so` / `r/SideProject`）。 |
 | 交接边界 | `pnpm run verify` 全绿、`--mutate` 7-7、`cli verify` `OK 8 fixture(s)`；Windows 与 Linux 同树实测，macOS 仅 CI 验证。 |
 
 ## 五分钟检查
@@ -24,7 +24,7 @@ pnpm install
 pnpm run verify                  # build → typecheck → test → gate
 node scripts/gate.mjs --mutate   # 7 门都必须红
 node packages/plugin/dist/cli.js verify   # OK 8 fixture(s)
-npm view dsh-remedy version      # 0.5.0
+npm view dsh-remedy version      # 0.5.1
 ```
 
 ```powershell
@@ -66,6 +66,8 @@ git -C .. log --oneline -3
 | 文件 | 状态 | 说明 |
 |---|---|---|
 | `patch-registry-2026-11-16T12-50-00.000Z.json` / `patch-registry-2026-11-11T10-30-00.000Z.json` / `patch-registry-2026-11-11T11-20-00.000Z.json` / `gates-2026-11-11T13-15-00.000Z.json` / `gates-mutate-2026-11-11T13-10-00.000Z.json` | （已删） | 历史快照与门禁产物（R15/R17/R55 清理后保留索引占位；其余历史中间快照已随 M4 归档至 git 历史） |
+| `install-acceptance-2026-12-07T21-00-17.326Z.json` | 绿 | `0.5.1` 空目录 npm 冷装验收 `OK 8 fixture(s)`（sha256 `0419dda3…`） |
+| `publish-2026-12-07T21-00-13.427Z.json` | 绿 | `0.5.1` npm 发布读数 `exact_ok` + `latest_ok`（sha256 `bcb15196…`） |
 | `install-acceptance-2026-12-07T20-12-37.000Z.json` | 绿 | `0.5.0` 空目录 npm 冷装验收 `OK 8 fixture(s)`（sha256 `02ef5352…`） |
 | `publish-2026-12-07T20-12-14.000Z.json` | 绿 | `0.5.0` npm 发布读数 `exact_ok` + `latest_ok`（sha256 `aa3284e2…`） |
 | `publish-2026-12-07T20-09-25.000Z.json` | 红 | `0.5.0` 初次发布后 CDN 延迟留存对照（sha256 `b0d1b1a6…`） |
@@ -147,7 +149,7 @@ git -C .. log --oneline -3
 
 ## 明确边界
 
-- 两个 profile 在 `0.4.20` 上，pin 使用 registry 版本，不写 scratch 路径。
+- 两个 profile 已在 `0.5.1` 上，pin 使用 registry 版本，不写 scratch 路径。
 - **平台边界**：Windows 与 Linux 同树实测；**macOS 仅 CI 验证**，不声称实机硬件验证。
-- **npm 边界**：当前已发布 `0.5.0`（`latest` 为 `0.5.0`，冷装验收 `OK 8 fixture(s)`）；`0.2.0`/`0.3.1` 未发、`0.3.0` 已带 `workspace:*` 不可用；发布凭证在用户级 `~/.npmrc`，不进仓库。
+- **npm 边界**：`0.5.1` 已发布（两包 `latest` 为 `0.5.1`）；`0.2.0`/`0.3.1` 未发、`0.3.0` 已带 `workspace:*` 不可用；发布凭证在用户级 `~/.npmrc`，不进仓库。
 - `retryOnMalformed` 默认 `0`；`max-tokens` 截断只计数不修复；P-0004 / P-0006 为离线读取器，不走常驻流。

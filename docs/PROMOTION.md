@@ -49,13 +49,14 @@
 
 | 渠道 | 形式 | 当前状态（2026-12-07） | 下一步 |
 |---|---|---|---|
-| npm（两包） | 发布 | `latest = 0.5.0`，冷装 `OK 8 fixture(s)` | 每次发版后核对 |
-| GitHub Releases | tag + release | `v0.5.0` 已发布，正文与 notes 逐字节相同 | 每次发版后核对 |
+| npm（两包） | 发布 | `latest = 0.5.1`，冷装 `OK 8 fixture(s)` | 每次发版后核对 |
+| GitHub Releases | tag + release | `v0.5.1` 已发布，正文与 notes 逐字节相同 | 每次发版后核对 |
+| GitHub Pages Playground | 浏览器交互演示 | <https://jjjjjjjjnnjnn.github.io/dsh-remedy/> 已上线（Chrome 实测 0 console errors） | 作为外链与短视频主落地页 |
 | awesome-dsh-plugin | PR + 目录条目 | #14942 / #15072 已合并，条目在 `main` | `catalog-status.mjs` 查是否仍 current |
 | imsai-sh | PR + 商店 | #928 已合并；商店巡检曾停摆（它的 #19） | 只读复查，不重复提 PR |
 | dshopen | issue | #472 已关闭（收录 0.4.4） | 有新版可回帖，不重开 |
 | AllDSH | issue | #3 仍 open | 等人工审，不刷 |
-| dsh.so | 站上表单 | 已用 `0.4.20` 提交：FORMAT / SECURITY 全 Pass，页面 `✓ Submitted` | 待更新至 `0.5.0` / 跟进合并 |
+| dsh.so | 站上表单 | 已用 `0.4.20` 提交：FORMAT / SECURITY 全 Pass，页面 `✓ Submitted` | 待冷却至 2026-12-19 后再更新至 `0.5.1` |
 | DSH Discussions | Show Your Plugins! | #13206 已追加 `0.5.0` 回帖（[comment](https://github.com/deepseek-ai/deepseek-harness/discussions/13206#discussioncomment-20215101)） | 有新回复时再回 |
 | X / Reddit / dev.to | 社交帖 | X 英/中根帖、Reddit r/SideProject（站级过滤）/r/DeepSeekHarness、dev.to 文章均已发 | 以总线 `ledger/` 为准，不重发 |
 | Hacker News / V2EX | 发帖 | 未发 | 只交事实卡，本人写 |
@@ -66,14 +67,14 @@
 ### 3.1 X（英文根帖，≤270 字符）
 
 ```
-dsh-remedy 0.4.20 is out. It repairs tool-call arguments on the DSH llm/stream seam, names refusals, and ships an offline scan/explain. 55 patches, all with a live or build/host witness. It never changes app.asar and never turns a failed turn into a fake success.
+dsh-remedy 0.5.1 is out. Repairs tool-call arguments on DSH llm/stream, scans nested bundles, names refusals. 55 verified patches, zero app.asar edits. Try the zero-backend engine in your browser: https://jjjjjjjjnnjnn.github.io/dsh-remedy/
 Repo: <URL>
 ```
 
 ### 3.2 X（中文根帖）
 
 ```
-dsh-remedy 0.4.20 已发布：在 DSH 的 llm/stream 接缝上拆开已证实的粘连调用，读不懂的原样放行；附带离线 scan/explain。五十五个补丁全部有见证，但不改 app.asar、不制造假成功。仓库：<URL>
+dsh-remedy 0.5.1 已发布：DSH llm/stream 接缝修复 + 嵌套 bundle 扫描 + 离线 scan/explain。55 个已验证补丁，不改 app.asar、不伪造成功。浏览器在线零后端 Playground：https://jjjjjjjjnnjnn.github.io/dsh-remedy/ 仓库：<URL>
 ```
 
 ### 3.3 Reddit（标题 + 正文骨架，按版规改写）
@@ -95,9 +96,9 @@ dsh-remedy 0.4.20 已发布：在 DSH 的 llm/stream 接缝上拆开已证实的
 
 | 项 | 值 | 来源 |
 |---|---|---|
-| 版本 | 0.5.0，两包 `latest` | `npm view dsh-remedy version` / 事实包 |
+| 版本 | 0.5.1，两包 `latest` | `npm view dsh-remedy version` / 事实包 |
 | 补丁 | 55 个，全部 `verified`，无新补丁 | `node packages/plugin/dist/cli.js status --json` |
-| 验证 | 522 tests / 7 gates / `--mutate` 7-7 / `cli verify` OK 8；62 历史缺陷属性测试 + 11 族隐式不变量；核心热路径 20x–1125x 提速、源码减半 | `pnpm run verify` 等（`0.5.0` 树） |
+| 验证 | 523 tests / 7 gates / `--mutate` 7-7 / `cli verify` OK 8；62 历史缺陷属性测试 + 11 族隐式不变量；核心热路径 20x–1125x 提速、源码减半 | `pnpm run verify` 等（`0.5.1` 树） |
 | 接缝 | 常驻 `llm/stream` 与 `agent/request-error`，拒绝只抵达 `agent/error` | `docs/compatibility.md` |
 | 平台 | Windows / Linux 实测，macOS 只有 CI job | 事实包 |
 | 外部印证 | 公开 #13983（2026-11-21）在 0.2.2-rc.5 上贴出 `Received arguments:` 后两个完整 JSON 对象；报告测到 18/39 轮挂掉、重试 2/2 成功并要求保留错误文本 | <https://github.com/deepseek-ai/deepseek-harness/discussions/13983> |
@@ -136,6 +137,8 @@ dsh-remedy 0.4.20 已发布：在 DSH 的 llm/stream 接缝上拆开已证实的
 | 2026-12-07 | npm / GitHub | `dsh-remedy@0.5.0` / release [`v0.5.0`](https://github.com/jjjjjjjjnnjnn/dsh-remedy/releases/tag/v0.5.0) | `exact_ok` + `latest_ok`、冷装 `OK 8 fixture(s)`、tree 逐字节相等 | 已发布 |
 | 2026-12-07 | DSH Discussions #13206 | [回帖](https://github.com/deepseek-ai/deepseek-harness/discussions/13206#discussioncomment-20215101) | GraphQL `addDiscussionComment` 返回 URL | 已发布 |
 | 2026-12-07 | DSH Discussions #14728 / #14795 / #14863 | [#14728](https://github.com/deepseek-ai/deepseek-harness/discussions/14728#discussioncomment-20215098) · [#14795](https://github.com/deepseek-ai/deepseek-harness/discussions/14795#discussioncomment-20215099) · [#14863](https://github.com/deepseek-ai/deepseek-harness/discussions/14863#discussioncomment-20215100) | GraphQL `addDiscussionComment` 返回 URL | 已发布 |
+| 2026-12-07 | GitHub Pages | [在线 Playground](https://jjjjjjjjnnjnn.github.io/dsh-remedy/)（`gh-pages`） | Chrome 实测页面加载、0 console errors、cross-tool 预设拆解正确 | 已上线 |
+| 2026-12-07 | npm / GitHub | `dsh-remedy@0.5.1` / release `v0.5.1` | `exact_ok` + `latest_ok`、冷装 `OK 8 fixture(s)`（`install-acceptance-2026-12-07T21-00-17.326Z.json`） | 已发布 |
 
 > 本轮新增记录由 `scripts/daily-reach.mjs` 写入 `docs/reach/<date>.md`；人工渠道的回帖与结论写回本表，并在总线 `ledger/` 登记。两处不一致时以总线为准。
 

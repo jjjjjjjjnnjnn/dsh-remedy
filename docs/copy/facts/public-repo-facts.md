@@ -6,10 +6,10 @@
 
 - Name: dsh-remedy — a resident repair layer for DeepSeek Harness.
 - Package names: `dsh-remedy` (plugin), `dsh-remedy-core` (engine).
-- Version: 0.5.0 (plugin), 0.5.0 (core). The packed plugin pins `"dsh-remedy-core": "0.5.0"`, while the source workspace keeps `workspace:*`.
-- npm: `0.5.0` is published and is `latest` for both packages (`data/results/publish-2026-12-07T20-12-14.000Z.json`). `0.4.20` is the previous release.
-- 0.5.0 ships 522 tests (Windows, 7 gates, 7/7 negative controls, `OK 8 fixture(s)`; R88 property tests covering 62 historical bugs and 11 formal invariant families with counterexample fixes, 100x+ hot-path optimizations, and ~50% codebase reduction; 0.5.0 npm cold install `data/results/install-acceptance-2026-12-07T20-12-37.000Z.json`; 0.4.20 npm cold install `data/results/install-acceptance-2026-11-19T09-35-00.000Z.json`).
-- 0.5.0 tarballs: plugin 30158 bytes compressed / 40 files / 104319 bytes unpacked (shasum `bef381f7f96e9369d0a9d4d9af8803734b728895`); core 25733 bytes compressed / 33 files / 87914 bytes unpacked (shasum `38425875d689ebdd043239d0cb585e38e68d90fe`). Dist budgets: residency 32061 of 35000, cli 40389 of 41500, total 72450 of 76000, core 71375 of 76000, `registry.js` 26848 of 30000.
+- Version: 0.5.1 (plugin), 0.5.1 (core). The packed plugin pins `"dsh-remedy-core": "0.5.1"`, while the source workspace keeps `workspace:*`.
+- npm: `0.5.1` is published and is `latest` for both packages (`data/results/publish-2026-12-07T21-00-13.427Z.json`). `0.5.0` is the previous release.
+- 0.5.1 ships 523 tests (Windows, 7 gates, 7/7 negative controls, `OK 8 fixture(s)`; marketplace icon/locale support and recursive DSH bundle seam scan on top of 0.5.0; 0.5.1 npm cold install `data/results/install-acceptance-2026-12-07T21-00-17.326Z.json`; 0.5.0 npm cold install `data/results/install-acceptance-2026-12-07T20-12-37.000Z.json`; 0.4.20 npm cold install `data/results/install-acceptance-2026-11-19T09-35-00.000Z.json`).
+- 0.5.1 tarballs: plugin 30784 bytes compressed / 43 files / 106039 bytes unpacked (shasum `db0adfc13651fcb53f9d70607b32185afbb00ff2`); core 25846 bytes compressed / 33 files / 88445 bytes unpacked (shasum `790ae422963afe11a7d9cec15531b22fbb98a9fd`). Dist budgets: residency 32061 of 35000, cli 40389 of 41500, total 72450 of 76000, core 71906 of 76000, `registry.js` 26848 of 30000.
 - Repository: https://github.com/jjjjjjjjnnjnn/dsh-remedy (public, created 2026-11-09).
 - Independent project; not affiliated with DeepSeek. Language of code and CLI: English.
 

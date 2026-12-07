@@ -18,7 +18,7 @@ published.
 
 ## Mount
 
-`cordis.patch.yml` adds one row through `insert:`:
+Install via DSH CLI (`dsh plugin add dsh-remedy`) or add one row in `cordis.patch.yml` through `insert:`:
 
 ```yaml
 - insert:

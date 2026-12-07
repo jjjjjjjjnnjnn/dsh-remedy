@@ -48,6 +48,7 @@ All fifty-five patches in this tree are `verified`, each backed by a `data/resul
 Install the plugin into a DSH profile:
 
 ```bash
+dsh plugin add dsh-remedy
 dsh plugin --profile <name> add dsh-remedy
 ```
 
@@ -182,6 +183,8 @@ Without `--sessions` it prints no counts rather than a row of zeros, and without
 
 ## Verify it yourself
 
+Try the zero-backend browser playground (runs `dsh-remedy-core` directly in your browser): <https://jjjjjjjjnnjnn.github.io/dsh-remedy/>
+
 ```bash
 dsh-remedy verify
 dsh-remedy scan ~/.dsh/sessions --json
@@ -199,9 +202,11 @@ The whole `MALFORMED_RESPONSE` corpus on one machine was replayed through the bu
 The first twenty-one patches were `verified` on a real host: P-0001 on a headless profile and on the desktop app, P-0002 on a 2026-11-10 headless run that repaired a real two-call fusion and saw the synthesized call dispatched, P-0003 on a 2026-11-10 headless run whose journal wrote a non-zero `refused` after the code declined to repair a budget refusal, and P-0033 on an isolated harness whose endpoint replays the incomplete tool call of upstream discussion #13211: without the plugin the turn dies at V4 admission, with it the call carries a traceable id and the same session completes a second turn. P-0037 and P-0041 were verified on Linux (WSL2 Ubuntu 26.04): the one-delimiter-short call of upstream discussion #12819 is repaired inside a real host process and dispatched, and the installed `bin` — a symlink, the way npm installs it there — prints its result instead of exiting 0 silently. P-0011, P-0013 and P-0045 were verified in one R56 probe: a local OpenAI-compatible endpoint answers the #12819 shape once, and the live journal shows two main-step requests with the retry, a `completed` turn and exit 0 against the plugin-free control's one request and exit 1; the same artifact shows an `xhigh` profile that the released bytes left with an empty journal writing exactly one `diagnosis` on the seam the host actually uses. R70 added seven in one harness: a neighbour plugin on the same seam hands the wrapper shapes the adapter never produces, and every real turn is run three ways — the neighbour alone, the released bytes from before the patch, and this tree. P-0053 reproduced the neighbour-only outcome for a `block-end` whose `arguments` is not a string and for a `finish` with no `reason`, where 0.4.18 ended the turn with remedy's own `TypeError`; a `null` chunk and a `block-end` with no `block` stay unattributable, because the host itself reads the field and fails the same way. P-0054 stopped the borrowed `remedy_unattributed` from being dispatched at both sites 0.4.18 used it. P-0005 resealed a bare multi-line value inside a completed turn that 0.3.0 refused. P-0027 and P-0030 sent their surplus fragments out under `remedy_unattributed`, answered `UNKNOWN_TOOL`, where 0.4.3 and 0.4.5 dispatched them as the stream's own tool. P-0034 booked the failing turn as one `error` where 0.4.8 booked silence. P-0036 dispatched a delta-only call that 0.4.9 and the plugin-free control both failed to replay. R71 took the readers to this machine's own corpus instead of a fixture: `scan` opened 115 real session files and 397 attempts with no unreadable line, counted all four turn endings (132 `completed`, 88 `max-tokens`, 11 `aborted`, 104 `error`), and reported 88 `truncated_without_answer` — every `max-tokens` turn answered nobody (P-0004, P-0006, P-0044). The same corpus lost 9 tools across 5 sessions when a resume stopped declaring them, and `explain` named it as one `DROPPED` finding without a profile (P-0050, P-0051).
 
 R72 advanced the remaining thirty-three to `verified` on `data/results/live-r72-2026-11-19T00-00-00.000Z.json`. That recorder ran the shipped build, all six gates, their mutation control and the CLI on this machine at one stamp, then asserted one claim per patch and wrote nothing unless every claim held. Each row names its witness kind: the green suite for the build-side guards, a shipped command on this machine's corpus for the offline readers (with a pinned profile and its control for the CONFLICT line), a governance criterion for macOS CI, an isolated `DSH_HOME` probe for the `profile` measurement, and a recorded absence for P-0047 and P-0052 — `completed_without_answer` and `completed_on_tool_call` are both 0 here, so the named probe artifacts are the only witness. The artifact's `not_proven` section states that no resident journal saw these patches; a build/host witness is not a repair witnessed on a seam.
-Release status: `0.5.0` is published and is the registry `latest` for both `dsh-remedy` and `dsh-remedy-core`; it carries fifty-five patches (522 tests, 7 gates, 7/7 negative controls). A cold directory installed 0.5.0 from the registry and `dsh-remedy verify` printed `OK 8 fixture(s)` (`data/results/install-acceptance-2026-12-07T20-12-37.000Z.json`). The previous release is `0.4.20` with fifty-five patches (cold install `OK 8 fixture(s)`); before it `0.4.19` with fifty-four patches; before it `0.4.18` with fifty-two patches; before it `0.4.17` with fifty-one patches; then `0.4.16` with forty-six patches, then `0.4.15` with forty-four, `0.4.14` with forty-three, `0.4.13` with forty-two, `0.4.11` with thirty-nine, `0.4.10` with thirty-six, `0.4.9` with thirty-five, `0.4.8` with thirty-three, `0.4.7` with thirty-one, `0.4.6` with thirty, `0.4.5` with twenty-eight, `0.4.4` with twenty-seven, `0.4.3` with twenty-six, `0.4.2` with twenty-six, and `0.4.1` with twenty-three.
+Release status: `0.5.1` is published and is the registry `latest` for both `dsh-remedy` and `dsh-remedy-core`; it carries fifty-five patches (523 tests, 7 gates, 7/7 negative controls). A cold directory installed 0.5.1 from the registry and `dsh-remedy verify` printed `OK 8 fixture(s)` (`data/results/install-acceptance-2026-12-07T21-00-17.326Z.json`). The previous release is `0.5.0` with fifty-five patches (cold install `OK 8 fixture(s)`); before it `0.4.20` with fifty-five patches (cold install `OK 8 fixture(s)`); before it `0.4.19` with fifty-four patches; before it `0.4.18` with fifty-two patches; before it `0.4.17` with fifty-one patches; then `0.4.16` with forty-six patches, then `0.4.15` with forty-four, `0.4.14` with forty-three, `0.4.13` with forty-two, `0.4.11` with thirty-nine, `0.4.10` with thirty-six, `0.4.9` with thirty-five, `0.4.8` with thirty-three, `0.4.7` with thirty-one, `0.4.6` with thirty, `0.4.5` with twenty-eight, `0.4.4` with twenty-seven, `0.4.3` with twenty-six, `0.4.2` with twenty-six, and `0.4.1` with twenty-three.
 
 Package sizes:
+- 0.5.1 plugin: 30784 bytes compressed, 43 files, 106039 bytes unpacked, shasum `db0adfc13651fcb53f9d70607b32185afbb00ff2`.
+- 0.5.1 core: 25846 bytes compressed, 33 files, 88445 bytes unpacked, shasum `790ae422963afe11a7d9cec15531b22fbb98a9fd`.
 - 0.5.0 plugin: 30158 bytes compressed, 40 files, 104319 bytes unpacked, shasum `bef381f7f96e9369d0a9d4d9af8803734b728895`.
 - 0.5.0 core: 25733 bytes compressed, 33 files, 87914 bytes unpacked, shasum `38425875d689ebdd043239d0cb585e38e68d90fe`.
 - 0.4.20 plugin: 36666 bytes compressed, 38 files, 121801 bytes unpacked, shasum `245a07b2c76528a845c505e3d3457895d4256466`.
@@ -240,7 +245,7 @@ Package sizes:
 - 0.3.8 plugin: 35898 bytes compressed, 35 files, 117750 bytes unpacked, shasum `3bc47df12f21fe7d68336f595d397ff868b3d4d7`; core: 26551 bytes compressed, 21 files, 83461 bytes unpacked, shasum `0df993f85589e101b15b830fa105e7ef8c66c5d5`.
 - No sourcemaps are shipped; that removal is worth 41926 bytes of unpacked payload.
 
-The emitted plugin budget is three checks: residency 32061 of 35000 bytes (the modules a mounted plugin loads), cli 40389 of 41500 bytes (the modules only a command loads), and a total of 72450 of 76000 bytes. Per-file caps: `repair-stream.js` 23000, `session-scan.js` 14000, `cli.js` 10000. A patch that crosses a per-file number splits that file instead of absorbing it. The engine has its own two numbers, measured on the same `0.5.0` tree: core 71375 of 76000 bytes, and `registry.js` 26848 of 30000.
+The emitted plugin budget is three checks: residency 32061 of 35000 bytes (the modules a mounted plugin loads), cli 40389 of 41500 bytes (the modules only a command loads), and a total of 72450 of 76000 bytes. Per-file caps: `repair-stream.js` 23000, `session-scan.js` 14000, `cli.js` 10000. A patch that crosses a per-file number splits that file instead of absorbing it. The engine has its own two numbers, measured on the same `0.5.1` tree: core 71906 of 76000 bytes, and `registry.js` 26848 of 30000.
 
 ## Development
 
@@ -251,7 +256,7 @@ pnpm run gate
 node scripts/gate.mjs --mutate
 ```
 
-Seven gates run on every change: `ssot`, `registry`, `namespace`, `step-review`, `copy`, `size`, `quality`. `--mutate` breaks each one on purpose and requires every one to go red; it currently catches 7 of 7. The suite of 0.5.0 is 522 tests and 0 failing, on Windows.
+Seven gates run on every change: `ssot`, `registry`, `namespace`, `step-review`, `copy`, `size`, `quality`. `--mutate` breaks each one on purpose and requires every one to go red; it currently catches 7 of 7. The suite of 0.5.1 is 523 tests and 0 failing, on Windows.
 
 ## Contributing
 

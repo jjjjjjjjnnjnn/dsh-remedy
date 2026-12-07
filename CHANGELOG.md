@@ -3,6 +3,15 @@
 All notable changes to this project are documented here.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 
+## [0.5.1] - 2026-12-07
+
+### Added
+- Visual marketplace assets (`icon.svg`, `locale/en.json`, `locale/zh-CN.json`), `dsh.compatibility` (`0.2.2-rc.1`..`0.2.3-alpha.4`), and live playground homepage (`https://jjjjjjjjnnjnn.github.io/dsh-remedy/`) in `packages/plugin/package.json`.
+- Recursive bundle-scoped `node_modules/` inspection in `packages/core/src/seams-fs.ts` (`scanProfile`) with `realpathSync` deduplication (`523` tests).
+
+### Changed
+- Measured dist footprint: core `71906` / `76000`, plugin `72450` / `76000` (`residency` `32061`, `cli` `40389`); `dsh-remedy@0.5.1` `30784 B` / `43` files / `106039 B` unpacked; `dsh-remedy-core@0.5.1` `25846 B` / `33` files / `88445 B` unpacked.
+
 ## [0.5.0] - 2026-12-07
 
 ### Added

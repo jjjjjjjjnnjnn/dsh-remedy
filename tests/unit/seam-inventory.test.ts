@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
+import { scanProfile } from 'dsh-remedy-core'
 import { buildInventory, orderRegistrants, registrationsIn, reservedUsesIn } from '../../scripts/lib/seam-inventory.mjs'
 import type { PackageInput, Registrant } from '../../scripts/lib/seam-inventory.mjs'
 
@@ -116,4 +120,34 @@ test('a reserved name claimed by another package is a warning, and remedy itself
     },
   ])
   assert.deepEqual(inventory.warnings, ['other-plugin@1.0.0 uses the reserved name "remedy_unattributed"'])
+})
+
+test('scanProfile inspects bundle-scoped nested node_modules for DSH 0.2.3+ layouts', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dsh-seams-nested-'))
+  try {
+    mkdirSync(join(dir, 'node_modules/dsh-remedy/dist'), { recursive: true })
+    mkdirSync(join(dir, 'node_modules/@acme/bundle-a/node_modules/nested-seam/dist'), { recursive: true })
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ dsh: { profile: { bundles: ['dsh-remedy', '@acme/bundle-a'] } } }), 'utf8')
+    writeFileSync(join(dir, 'node_modules/dsh-remedy/package.json'), JSON.stringify({ name: 'dsh-remedy', version: '0.5.1' }), 'utf8')
+    writeFileSync(join(dir, 'node_modules/dsh-remedy/dist/index.js'), "ctx.on('llm/stream', () => {})", 'utf8')
+    writeFileSync(join(dir, 'node_modules/@acme/bundle-a/package.json'), JSON.stringify({ name: '@acme/bundle-a', version: '1.0.0' }), 'utf8')
+    writeFileSync(join(dir, 'node_modules/@acme/bundle-a/node_modules/nested-seam/package.json'), JSON.stringify({ name: 'nested-seam', version: '2.0.0' }), 'utf8')
+    writeFileSync(join(dir, 'node_modules/@acme/bundle-a/node_modules/nested-seam/dist/index.js'), "ctx.on('llm/stream', () => {})", 'utf8')
+
+    const scan = scanProfile(dir)
+    const inv = buildInventory(scan.packages)
+    assert.ok(scan.packages.some((p) => p.name === 'nested-seam' && p.load_index === null))
+    assert.deepEqual(inv.conflicts.map((c) => c.seam), ['llm/stream'])
+    assert.deepEqual(inv.conflicts[0]?.order, ['dsh-remedy@0.5.1', 'nested-seam@2.0.0'])
+
+    // Negative control: empty dir without node_modules yields 0 packages safely
+    const emptyDir = mkdtempSync(join(tmpdir(), 'dsh-seams-empty-'))
+    try {
+      assert.equal(scanProfile(emptyDir).packages.length, 0)
+    } finally {
+      rmSync(emptyDir, { recursive: true, force: true })
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

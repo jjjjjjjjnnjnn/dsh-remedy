@@ -10,6 +10,7 @@ DeepSeek Harness 的处置层。挂在 `llm/stream` 与 `agent/request-error` �
 ## 安装
 
 ```sh
+dsh plugin add dsh-remedy
 dsh plugin --profile web add dsh-remedy
 ```
 

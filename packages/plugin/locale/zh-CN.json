@@ -1,0 +1,6 @@
+{
+  "plugin": {
+    "name": "dsh-remedy",
+    "summary": "在 llm/stream 接缝上拆开已证实的粘连工具调用，证不出来的原样抛回；在 agent/request-error 上命名不重试的确定性拒绝；提供离线会话诊断。"
+  }
+}

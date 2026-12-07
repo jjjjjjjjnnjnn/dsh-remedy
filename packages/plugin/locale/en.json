@@ -1,0 +1,6 @@
+{
+  "plugin": {
+    "name": "dsh-remedy",
+    "summary": "Repairs fused tool-call arguments at the llm/stream seam and re-throws whatever it cannot prove; names deterministic refusals at agent/request-error; diagnoses session logs offline."
+  }
+}

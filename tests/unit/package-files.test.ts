@@ -38,8 +38,12 @@ test('the shipped entry points still resolve to files inside dist', () => {
   assert.equal(plugin.main, './dist/index.js')
   assert.deepEqual(Object.values(plugin.bin), ['./dist/cli.js', './dist/cli.js'])
   for (const [subpath, value] of Object.entries(plugin.exports)) {
-    if (subpath === './package.json') {
-      assert.equal(value, './package.json')
+    if (subpath === './package.json' || subpath === './icon.svg') {
+      assert.equal(value, subpath)
+      continue
+    }
+    if (subpath === './locale/*.json') {
+      assert.equal(value, './locale/*.json')
       continue
     }
     const target = value as { types?: string; default?: string }
@@ -65,6 +69,14 @@ function deadExports(
   const dead: string[] = []
   for (const [subpath, value] of Object.entries(exportsMap)) {
     if (subpath === './package.json') continue
+    if (subpath === './icon.svg') {
+      if (!exists('packages/plugin/icon.svg')) dead.push(subpath)
+      continue
+    }
+    if (subpath === './locale/*.json') {
+      if (!exists('packages/plugin/locale/en.json')) dead.push(subpath)
+      continue
+    }
     const target = value as { types?: string; default?: string }
     const module = String(target.default ?? '').replace(/^\.\/dist\//, '').replace(/\.js$/, '')
     if (module === '' || !exists(`packages/plugin/src/${module}.ts`)) dead.push(subpath)

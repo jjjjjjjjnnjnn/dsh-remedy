@@ -58,7 +58,7 @@
 | AllDSH | issue | #3 仍 open | 等人工审，不刷 |
 | dsh.so | 站上表单 | 已用 `0.4.20` 提交：FORMAT / SECURITY 全 Pass，页面 `✓ Submitted` | 待冷却至 2026-12-19 后再更新至 `0.5.1` |
 | DSH Discussions | Show Your Plugins! | #13206 已追加 `0.5.0` 回帖（[comment](https://github.com/deepseek-ai/deepseek-harness/discussions/13206#discussioncomment-20215101)） | 有新回复时再回 |
-| X / Reddit / dev.to | 社交帖 | X 英/中根帖、Reddit r/SideProject（站级过滤）/r/DeepSeekHarness、dev.to 文章均已发 | 以总线 `ledger/` 为准，不重发 |
+| X / Reddit / dev.to | 社交帖 | `0.5.1` 英文根帖已在 X 发布（[status](https://x.com/JJjj1955714/status/2130047737697861935)）；Reddit（含 r/DeepSeekHarness）当前本机网络 `ERR_CONNECTION_CLOSED` 不可达；dev.to（0.4.20 AI 披露文）已发布 | 以总线 `ledger/` 为准，不重发 |
 | Hacker News / V2EX | 发帖 | 未发 | 只交事实卡，本人写 |
 | 自动采集（radar / marketplace 等） | topic 扫描 | 等下一次采集 | 不申请 |
 
@@ -138,7 +138,8 @@ dsh-remedy 0.5.1 已发布：DSH llm/stream 接缝修复 + 嵌套 bundle 扫描 
 | 2026-12-07 | DSH Discussions #13206 | [回帖](https://github.com/deepseek-ai/deepseek-harness/discussions/13206#discussioncomment-20215101) | GraphQL `addDiscussionComment` 返回 URL | 已发布 |
 | 2026-12-07 | DSH Discussions #14728 / #14795 / #14863 | [#14728](https://github.com/deepseek-ai/deepseek-harness/discussions/14728#discussioncomment-20215098) · [#14795](https://github.com/deepseek-ai/deepseek-harness/discussions/14795#discussioncomment-20215099) · [#14863](https://github.com/deepseek-ai/deepseek-harness/discussions/14863#discussioncomment-20215100) | GraphQL `addDiscussionComment` 返回 URL | 已发布 |
 | 2026-12-07 | GitHub Pages | [在线 Playground](https://jjjjjjjjnnjnn.github.io/dsh-remedy/)（`gh-pages`） | Chrome 实测页面加载、0 console errors、cross-tool 预设拆解正确 | 已上线 |
-| 2026-12-07 | npm / GitHub | `dsh-remedy@0.5.1` / release `v0.5.1` | `exact_ok` + `latest_ok`、冷装 `OK 8 fixture(s)`（`install-acceptance-2026-12-07T21-00-17.326Z.json`） | 已发布 |
+| 2026-12-07 | npm / GitHub | `dsh-remedy@0.5.1` / release [`v0.5.1`](https://github.com/jjjjjjjjnnjnn/dsh-remedy/releases/tag/v0.5.1) | `exact_ok` + `latest_ok`、冷装 `OK 8 fixture(s)`（`install-acceptance-2026-12-07T21-00-17.326Z.json`） | 已发布 |
+| 2026-12-07 | X / @JJjj1955714 | [0.5.1 英文根帖](https://x.com/JJjj1955714/status/2130047737697861935) | profile 读回文本一致 + `publish.twitter.com/oembed` 200（`pst-2026-12-07-006`） | 已发布 |
 
 > 本轮新增记录由 `scripts/daily-reach.mjs` 写入 `docs/reach/<date>.md`；人工渠道的回帖与结论写回本表，并在总线 `ledger/` 登记。两处不一致时以总线为准。
 

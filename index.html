@@ -1,0 +1,296 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>dsh-remedy — Zero-Backend LLM Tool-Call Repair Playground (0.5.1)</title>
+<meta name="description" content="Run the real dsh-remedy-core@0.5.1 repair engine directly in your browser. Inspect depth-0 JSON splits, reseal proofs, attribution checks, and formal invariants." />
+<link rel="icon" type="image/svg+xml" href="./icon.svg" />
+<style>
+  :root {
+    --bg: #0b0f14; --panel: #121821; --panel-2: #161e29; --border: #253042;
+    --text: #e6edf3; --muted: #8b9bb4; --blue: #58a6ff; --green: #3fb950;
+    --amber: #d29922; --red: #f85149; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 18px 60px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand img { width: 44px; height: 44px; }
+  .brand h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+  .brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .btn { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { border-color: var(--blue); }
+  .btn.primary { background: #1f6feb; border-color: #388bfd; color: #fff; font-weight: 600; }
+  .install-bar { margin: 18px 0; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .install-cmd { font-family: var(--mono); font-size: 13px; color: var(--green); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .stat .v { font-size: 20px; font-weight: 700; color: var(--text); font-family: var(--mono); }
+  .stat .k { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chip { background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+  .chip.active, .chip:hover { color: var(--text); border-color: var(--blue); background: rgba(88,166,255,0.12); }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+  input, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-family: var(--mono); font-size: 12.5px; }
+  textarea { min-height: 112px; resize: vertical; }
+  .row { display: grid; grid-template-columns: 1fr 1fr 110px; gap: 8px; }
+  .row-check { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+  .row-check input { width: auto; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-family: var(--mono); font-size: 12px; font-weight: 600; }
+  .badge.repaired { background: rgba(63,185,80,0.16); color: var(--green); border: 1px solid rgba(63,185,80,0.4); }
+  .badge.unchanged { background: rgba(88,166,255,0.16); color: var(--blue); border: 1px solid rgba(88,166,255,0.4); }
+  .badge.rejected { background: rgba(248,81,73,0.16); color: var(--red); border: 1px solid rgba(248,81,73,0.4); }
+  .call-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-family: var(--mono); font-size: 12px; }
+  .call-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; color: var(--muted); }
+  .fit { font-size: 11px; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border); }
+  .fit.fits { color: var(--green); border-color: rgba(63,185,80,0.4); }
+  .fit.foreign { color: var(--red); border-color: rgba(248,81,73,0.4); }
+  .fit.unproven { color: var(--amber); border-color: rgba(210,153,34,0.4); }
+  pre { margin: 0; white-space: pre-wrap; word-break: break-word; color: var(--text); }
+  footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <img src="./icon.svg" alt="dsh-remedy icon" />
+      <div>
+        <h1>dsh-remedy <span style="color:var(--blue);font-weight:500;">v0.5.1</span></h1>
+        <p id="subtitle">Zero-backend live browser playground running the compiled dsh-remedy-core@0.5.1 engine directly.</p>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn" id="langBtn">中文 / EN</button>
+      <a class="btn" href="https://github.com/jjjjjjjjnnjnn/dsh-remedy" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="https://www.npmjs.com/package/dsh-remedy" target="_blank" rel="noopener">npm</a>
+      <a class="btn" href="https://github.com/jjjjjjjjnnjnn" target="_blank" rel="noopener">@jjjjjjjjnnjnn</a>
+    </div>
+  </header>
+
+  <div class="install-bar">
+    <div>
+      <span style="font-size:12px;color:var(--muted);margin-right:8px;" id="installLbl">DSH CLI Install:</span>
+      <code class="install-cmd" id="installCmd">dsh plugin add dsh-remedy</code>
+    </div>
+    <button class="btn primary" id="copyBtn">Copy Install Command</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="v">1,125x</div><div class="k" id="s1">Core closer speedup (vs pre-0.5.0)</div></div>
+    <div class="stat"><div class="v">62 / 62</div><div class="k" id="s2">Historical bugs as property tests</div></div>
+    <div class="stat"><div class="v">11 / 6</div><div class="k" id="s3">Proved invariant families / bugs caught</div></div>
+    <div class="stat"><div class="v">523</div><div class="k" id="s4">Passing tests · 7 strict gates</div></div>
+    <div class="stat"><div class="v">0 B</div><div class="k" id="s5">Runtime dependencies in core (25.8 kB)</div></div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2><span id="inTitle">Input Stream Call</span><span style="font-size:12px;color:var(--muted);font-weight:400;" id="patchCount">55 verified patches</span></h2>
+      <div class="presets" id="presets"></div>
+      <div class="row">
+        <div><label>Call ID</label><input id="callId" value="call_01" /></div>
+        <div><label>Tool Name</label><input id="toolName" value="ops_bash" /></div>
+        <div><label>maxCalls</label><input id="maxCalls" type="number" value="8" min="1" max="32" /></div>
+      </div>
+      <label id="argLbl">Raw Streamed Arguments (from llm/stream)</label>
+      <textarea id="rawArgs"></textarea>
+      <label id="schemaLbl">Declared Tool Schema (JSON, optional — checks P-0030 attribution)</label>
+      <textarea id="toolSchema" style="min-height:76px;"></textarea>
+      <div class="row-check">
+        <input id="truncated" type="checkbox" />
+        <label for="truncated" style="margin:0;cursor:pointer;" id="truncLbl">Stream ended with max-tokens truncation (must refuse repair)</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span id="outTitle">Ternary Engine Verdict (ADR-0002)</span><span id="latency" style="font-family:var(--mono);font-size:12px;color:var(--green);"></span></h2>
+      <div id="verdictBox" style="margin-bottom:10px;"></div>
+      <div id="callsBox"></div>
+    </section>
+  </div>
+
+  <footer>
+    <div>Ecosystem Suite: <a href="https://github.com/jjjjjjjjnnjnn/dsh-remedy">dsh-remedy</a> (in-flight repair) · <a href="https://github.com/jjjjjjjjnnjnn/dsh-triage">dsh-triage</a> (pre-flight forensics) · <a href="https://github.com/jjjjjjjjnnjnn/ai-terminal-pet">ai-terminal-pet</a> (56px overlay)</div>
+    <div>MIT License · Zero app.asar patches · Never fabricates a repair</div>
+  </footer>
+</div>
+
+<script type="module">
+import { repairToolCallArguments } from './engine/toolcall-repair.js'
+import { fragmentFit } from './engine/attribute.js'
+import { PATCHES } from './engine/registry.js'
+
+const PRESETS = [
+  {
+    id: 'fused',
+    label: { en: 'Fused 2 Calls', zh: '双调用粘连' },
+    callId: 'call_01', toolName: 'ops_bash', truncated: false,
+    args: '{"command":"ls -la"}{"command":"pwd"}',
+    schema: '{"type":"object","properties":{"command":{"type":"string"}},"required":["command"],"additionalProperties":false}'
+  },
+  {
+    id: 'cross-tool',
+    label: { en: 'Cross-Tool Attribution', zh: '跨工具防误派' },
+    callId: 'call_02', toolName: 'ops_bash', truncated: false,
+    args: '{"command":"ls"}{"path":"packages/core/src/index.ts"}',
+    schema: '{"type":"object","properties":{"command":{"type":"string"}},"required":["command"],"additionalProperties":false}'
+  },
+  {
+    id: 'braces',
+    label: { en: 'Braces in String', zh: '字符串内含 }{' },
+    callId: 'call_03', toolName: 'write_file', truncated: false,
+    args: '{"text":"a}{b"}{"text":"ok"}',
+    schema: '{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}'
+  },
+  {
+    id: 'bare-value',
+    label: { en: 'Bare Value Reseal (P-0005)', zh: '裸值修复 (P-0005)' },
+    callId: 'call_04', toolName: 'write_file', truncated: false,
+    args: '{\n  "content": console.log("hi")\n}',
+    schema: '{"type":"object","properties":{"content":{"type":"string"}},"required":["content"]}'
+  },
+  {
+    id: 'missing-closer',
+    label: { en: 'Missing Closer (P-0037)', zh: '缺闭合符 (P-0037)' },
+    callId: 'call_05', toolName: 'edit', truncated: false,
+    args: '{"items":["a","b"}{"items":["c"]}',
+    schema: '{"type":"object","properties":{"items":{"type":"array"}},"required":["items"]}'
+  },
+  {
+    id: 'truncated',
+    label: { en: 'max-tokens Refusal', zh: '截断拒绝修复' },
+    callId: 'call_06', toolName: 'ops_bash', truncated: true,
+    args: '{"command":"ls"}{"command":"pw',
+    schema: '{"type":"object","properties":{"command":{"type":"string"}},"required":["command"]}'
+  },
+  {
+    id: 'proto',
+    label: { en: 'Prototype Guard (I-03)', zh: '原型链拒绝 (I-03)' },
+    callId: 'call_07', toolName: 'ops_bash', truncated: false,
+    args: '{"__proto__":abc}',
+    schema: '{"type":"object","properties":{"command":{"type":"string"}}}'
+  },
+  {
+    id: 'unicode-ws',
+    label: { en: 'Unicode Space Name (BUG-01)', zh: 'Unicode 空白工具名' },
+    callId: 'call_08', toolName: '\u3000\u00A0', truncated: false,
+    args: '{"command":"ls"}{"command":"pwd"}',
+    schema: '{"type":"object","properties":{"command":{"type":"string"}}}'
+  }
+]
+
+let lang = 'en'
+const I18N = {
+  en: {
+    subtitle: 'Zero-backend live browser playground running the compiled dsh-remedy-core@0.5.1 engine directly.',
+    installLbl: 'DSH CLI Install:', copyBtn: 'Copy Install Command', copied: 'Copied!',
+    s1: 'Core closer speedup (vs pre-0.5.0)', s2: 'Historical bugs as property tests',
+    s3: 'Proved invariant families / bugs caught', s4: 'Passing tests · 7 strict gates', s5: 'Runtime deps in core (25.8 kB)',
+    inTitle: 'Input Stream Call', outTitle: 'Ternary Engine Verdict (ADR-0002)',
+    argLbl: 'Raw Streamed Arguments (from llm/stream)',
+    schemaLbl: 'Declared Tool Schema (JSON, optional — checks P-0030 attribution)',
+    truncLbl: 'Stream ended with max-tokens truncation (must refuse repair)'
+  },
+  zh: {
+    subtitle: '零后端浏览器实时演练场：直接在你的浏览器内运行真实编译的 dsh-remedy-core@0.5.1 引擎。',
+    installLbl: 'DSH CLI 一键安装：', copyBtn: '复制安装命令', copied: '已复制！',
+    s1: 'Core 闭合器提速（对比优化前）', s2: '全量历史缺陷转属性测试',
+    s3: '已证明不变量族 / 挖出并修复反例', s4: '全量测试通过 · 7 道强门禁', s5: '核心引擎零运行时依赖 (25.8 kB)',
+    inTitle: '输入流工具调用片段', outTitle: '三态引擎裁决输出 (ADR-0002)',
+    argLbl: '原始流式参数文本 (来自 llm/stream)',
+    schemaLbl: '声明的工具 Schema (JSON，可选 —— 验证 P-0030 归因边界)',
+    truncLbl: '流以 max-tokens 截断结束（必须拒绝修复）'
+  }
+}
+
+const el = (id) => document.getElementById(id)
+const presetsDiv = el('presets')
+el('patchCount').textContent = `${PATCHES.length} verified patches`
+
+function esc(s) { return String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])) }
+
+function runEval() {
+  let schemaObj = null
+  try { const raw = el('toolSchema').value.trim(); if (raw) schemaObj = JSON.parse(raw) } catch { schemaObj = null }
+  const input = { id: el('callId').value, name: el('toolName').value, arguments: el('rawArgs').value }
+  const maxCalls = Math.max(1, Number(el('maxCalls').value) || 8)
+  const truncated = el('truncated').checked
+  const t0 = performance.now()
+  const res = repairToolCallArguments(input, { maxCalls, truncated })
+  const dt = (performance.now() - t0) * 1000
+
+  el('latency').textContent = `${dt.toFixed(1)} µs`
+  const extra = res.code ? ` · code: ${res.code}` : ''
+  const detail = res.detail ? `<div style="margin-top:6px;font-size:12.5px;color:var(--muted);">${esc(res.detail)}</div>` : ''
+  const keyInfo = res.key ? `<span style="margin-left:8px;font-size:12px;color:var(--muted);">key: <code>${esc(res.key)}</code></span>` : ''
+  el('verdictBox').innerHTML = `<span class="badge ${esc(res.status)}">${esc(res.status.toUpperCase())}${esc(extra)}</span>${keyInfo}${detail}`
+
+  if (res.status === 'rejected') {
+    el('callsBox').innerHTML = `<div class="call-box"><div class="call-head"><span>Original error re-thrown unchanged</span><span>fail-closed</span></div><pre>${esc(input.arguments)}</pre></div>`
+    return
+  }
+
+  const decl = schemaObj ? { name: input.name, parameters: schemaObj } : null
+  el('callsBox').innerHTML = res.calls.map((c, idx) => {
+    let fitHtml = ''
+    if (decl && res.status === 'repaired') {
+      const fit = fragmentFit(c.arguments, decl)
+      const dispatchedAs = fit === 'foreign' ? 'remedy_unattributed' : c.name
+      fitHtml = `<span class="fit ${esc(fit)}">${esc(fit)} → ${esc(dispatchedAs)}</span>`
+    }
+    return `<div class="call-box"><div class="call-head"><span>#${idx + 1} · id: <strong>${esc(c.id)}</strong> · tool: <strong>${esc(c.name)}</strong></span>${fitHtml}</div><pre>${esc(c.arguments)}</pre></div>`
+  }).join('')
+}
+
+function loadPreset(p) {
+  el('callId').value = p.callId
+  el('toolName').value = p.toolName
+  el('rawArgs').value = p.args
+  el('toolSchema').value = p.schema
+  el('truncated').checked = p.truncated
+  for (const btn of presetsDiv.querySelectorAll('.chip')) btn.classList.toggle('active', btn.dataset.id === p.id)
+  runEval()
+}
+
+function renderPresets() {
+  presetsDiv.innerHTML = ''
+  for (const p of PRESETS) {
+    const b = document.createElement('button')
+    b.className = 'chip'
+    b.dataset.id = p.id
+    b.textContent = p.label[lang]
+    b.onclick = () => loadPreset(p)
+    presetsDiv.appendChild(b)
+  }
+}
+
+function applyLang() {
+  const t = I18N[lang]
+  for (const [k, v] of Object.entries(t)) { const n = el(k); if (n) n.textContent = v }
+  const activeId = presetsDiv.querySelector('.chip.active')?.dataset.id ?? PRESETS[0].id
+  renderPresets()
+  for (const btn of presetsDiv.querySelectorAll('.chip')) btn.classList.toggle('active', btn.dataset.id === activeId)
+}
+
+el('langBtn').onclick = () => { lang = lang === 'en' ? 'zh' : 'en'; applyLang() }
+el('copyBtn').onclick = async () => {
+  try { await navigator.clipboard.writeText(el('installCmd').textContent); el('copyBtn').textContent = I18N[lang].copied; setTimeout(() => { el('copyBtn').textContent = I18N[lang].copyBtn }, 1500) } catch {}
+}
+for (const id of ['callId', 'toolName', 'maxCalls', 'rawArgs', 'toolSchema', 'truncated']) el(id).addEventListener('input', runEval)
+
+renderPresets()
+loadPreset(PRESETS[0])
+</script>
+</body>
+</html>

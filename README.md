@@ -275,3 +275,7 @@ Security reports should use GitHub private vulnerability reporting on the public
 ## License
 
 MIT. Independent project; not affiliated with DeepSeek.
+
+## Directory authorization
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.

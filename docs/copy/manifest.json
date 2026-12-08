@@ -86,15 +86,6 @@
       "output_sha256": "0ede054162012895fbf0f679b538fa51ee43ac7ddaeaf9c514f7ba70a623dc7c"
     },
     {
-      "name": "readme",
-      "target": "README.md",
-      "model": "in-session",
-      "generated_at": "2026-12-07T21:07:28.681Z",
-      "facts_sha256": "5bda68b58c6acbd9d15a6c3430a23ae7ebc0505a0d0f3a750c944a2b2f96b9dc",
-      "draft_sha256": "a68d905722aaf422d212364f81670b8eee5183d2cd3a789aad942f602a880df5",
-      "output_sha256": "a68d905722aaf422d212364f81670b8eee5183d2cd3a789aad942f602a880df5"
-    },
-    {
       "name": "readme-zh",
       "target": "README.zh-CN.md",
       "model": "in-session",
@@ -157,7 +148,16 @@
       "draft_sha256": "3a2e05a866d79e2681965679af30f7f01c52e17dd7a23c215faf0986d35b61b1",
       "output_sha256": "3a2e05a866d79e2681965679af30f7f01c52e17dd7a23c215faf0986d35b61b1",
       "frozen_at": "2026-12-07T21:07:29.827Z"
+    },
+    {
+      "name": "readme",
+      "target": "README.md",
+      "model": "in-session",
+      "generated_at": "2026-12-08T12:46:29.681Z",
+      "facts_sha256": "5bda68b58c6acbd9d15a6c3430a23ae7ebc0505a0d0f3a750c944a2b2f96b9dc",
+      "draft_sha256": "09276503a8943048cf80e34ec5bec6fe067fcea47d96921f0502553e13406b8c",
+      "output_sha256": "09276503a8943048cf80e34ec5bec6fe067fcea47d96921f0502553e13406b8c"
     }
   ],
-  "updated_at": "2026-12-07T21:07:29.827Z"
+  "updated_at": "2026-12-08T12:46:29.693Z"
 }
